@@ -53,7 +53,7 @@ const LeadType = () => {
   if (leadType.trim()) {
     const result = await dispatch(createLeadType({ leadType }));
     if (result.meta.requestStatus === "fulfilled") {
-      toast.success("Lead Type added successfully!");
+      toast.success("Lead source added successfully!");
       setLeadType("");
       await dispatch(fetchLeadType());
     } else {
@@ -69,7 +69,7 @@ const LeadType = () => {
   if (editValue.trim()) {
     const result = await dispatch(updateLeadType({ id, data: { leadType: editValue } }));
     if (result.meta.requestStatus === "fulfilled") {
-      toast.success("Lead Type updated successfully!");
+      toast.success("Lead source updated successfully!");
       await dispatch(fetchLeadType());
     } else {
       toast.error("Failed to update Lead Type.");
@@ -85,7 +85,7 @@ const LeadType = () => {
     const result = await dispatch(deleteLeadType(id));
     if (result.meta.requestStatus === "fulfilled") {
       await dispatch(fetchLeadType());
-      toast.success("Lead Type deleted successfully!");
+      toast.success("Lead sourcs deleted successfully!");
     } else {
       toast.error("Failed to delete Lead Type.");
     }
@@ -95,25 +95,25 @@ const LeadType = () => {
 
   return (
     <Container fluid className="container mt-4">
-      <h3 className="mb-4">Lead Type Management</h3>
+      <h3 className="mb-4">Lead Source Management</h3>
       <Row>
         <Col md={6}>
           <Card className="shadow-sm border-top border-primary">
             <Card.Body>
-              <Card.Title>Add New Lead Type</Card.Title>
+              <Card.Title>Add Lead Source</Card.Title>
               <Form onSubmit={handleSubmit}>
                 <Form.Group className="mb-3" controlId="TypeName">
-                  <Form.Label>Type Name</Form.Label>
+                  <Form.Label>Source Name</Form.Label>
                   <Form.Control
                     type="text"
-                    placeholder="Enter Type name"
+                    placeholder="Enter Source name"
                     value={leadType}
                     onChange={(e) => setLeadType(e.target.value)}
                     required
                   />
                 </Form.Group>
                 <Button variant="primary" type="submit">
-                  Add Type
+                  Add Source
                 </Button>
               </Form>
             </Card.Body>
@@ -123,7 +123,7 @@ const LeadType = () => {
         <Col md={6}>
           <Card className="shadow-sm border-top border-success">
             <Card.Body>
-              <Card.Title>All Lead Types</Card.Title>
+              <Card.Title>All Lead Sources</Card.Title>
               {loading ? (
                 <p>Loading...</p>
               ) : (

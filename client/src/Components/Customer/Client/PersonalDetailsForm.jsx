@@ -794,6 +794,8 @@ import { fetchDetails } from "../../../redux/feature/LeadSource/LeadThunx";
 import { getAllOccupations } from "../../../redux/feature/LeadOccupation/OccupationThunx";
 import { getAllOccupationTypes } from "../../../redux/feature/OccupationType/OccupationThunx";
 import { toast } from "react-toastify";
+import { fetchLeadType } from "../../../redux/feature/LeadType/LeadTypeThunx";
+//  import { fetchDetails } from "../../../redux/feature/LeadSource/LeadThunx"
 
 const incomeOptions = [
   { value: "25 lakh to 1 Cr.", label: "25 lakh to 1 Cr." },
@@ -856,6 +858,14 @@ const [occupations, setOccupations] = useState([]);
   const { alldetailsForTypes } = useSelector((state) => state.OccupationType);
   const [occupationTypes, setOccupationTypes] = useState([])
 const [whatsappEdited, setWhatsappEdited] = useState(false);
+
+
+  const { LeadType: leadTypes, loading } = useSelector((state) => state.LeadType);
+
+  // Component mount hote hi data fetch
+  useEffect(() => {
+    dispatch(fetchLeadType());
+  }, [dispatch]);
 
 const handleMobileWhatsappChange = (e) => {
   const { name, value } = e.target;
@@ -1511,25 +1521,28 @@ useEffect(() => {
         </Col>
       </Row>
       <Row className="mb-4">
-        <Col md={3}>
-          <Form.Group controlId="leadSource">
-            <Form.Label>Lead Source</Form.Label>
-            <Form.Select
-              name="leadSource"
-              value={formData.leadSource ?? ""}
-              onChange={handleChange}
-              size="sm"
-            >
-              <option value="">Select Lead Source</option>
-              <option value="Referred">Referred</option>
-              <option value="Digital Platform">Digital Platform</option>
-              <option value="Employee">Employee</option>
-              <option value="Business Associate">Business Associate</option>
-              <option value="Internship">Internship</option>
-              <option value="Direct">Direct</option>
-            </Form.Select>
-          </Form.Group>
-        </Col>
+     <Col md={3}>
+      <Form.Group controlId="leadSource">
+        <Form.Label>Lead Source</Form.Label>
+        <Form.Select
+          name="leadSource"
+          value={formData.leadSource ?? ""}
+          onChange={handleChange}
+          size="sm"
+        >
+          <option value="">Select Lead Source</option>
+          {loading ? (
+            <option disabled>Loading...</option>
+          ) : (
+            leadTypes?.map((type) => (
+              <option key={type._id} value={type.leadType.trim()}>
+                {type.leadType.trim()}
+              </option>
+            ))
+          )}
+        </Form.Select>
+      </Form.Group>
+    </Col>
         <Col md={3}>
           <Form.Group controlId="leadName">
             <Form.Label>Lead Name</Form.Label>

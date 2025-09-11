@@ -152,11 +152,11 @@ const Navbarfristn = () => {
                       <h6 className="text-danger">LEAD MASTER</h6>
 
                       <Dropdown.Item as={Link} to="/lead-type">
-                        Lead Type
+                        Lead Source
                       </Dropdown.Item>
 
                       <Dropdown.Item as={Link} to="/lead-source">
-                        Lead Source
+                        Lead Name
                       </Dropdown.Item>
 
                       <Dropdown.Item as={Link} to="/lead-occupation">
@@ -220,13 +220,14 @@ const Navbarfristn = () => {
 
                     <div className="col-md-4">
                       <h6 className="text-danger">Customer</h6>
+                      
+<Dropdown.Item as={Link} to="/client/add" state={{ tab: "add" }}>
+  Add Client
+</Dropdown.Item>
                      <Dropdown.Item as={Link} to="/client" state={{ tab: "display" }}>
   Client List
 </Dropdown.Item>
 
-<Dropdown.Item as={Link} to="/client/add" state={{ tab: "add" }}>
-  Add Client
-</Dropdown.Item>
 
                 
                      

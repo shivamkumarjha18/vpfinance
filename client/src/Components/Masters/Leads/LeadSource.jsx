@@ -45,20 +45,16 @@ const LeadSource = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!leadTypeId || !sourceName) {
-      alert("Please fill in both Lead Type and Lead Name.");
-      return;
-    }
 
     const leadData = { leadTypeId, sourceName }; // Include leadTypeId in the data
 
     try {
       if (isEditing) {
         await dispatch(updateDetails({ id: editId, data: leadData }));
-        toast.success("Lead Source updated successfully!");
+        toast.success("Lead name updated successfully!");
       } else {
         await dispatch(createDetails(leadData));
-        toast.success("Lead Source created successfully!");
+        toast.success("Lead name created successfully!");
       }
       setsourceName("");
       setLeadTypeId(""); // Clear leadTypeId
@@ -67,7 +63,7 @@ const LeadSource = () => {
       dispatch(fetchDetails()); // Fetch all lead sources again to get the updated data
     } catch (error) {
       toast.error("An error occurred. Please try again.");
-      console.error("Error submitting lead source:", error);
+      console.error("Error submitting lead name:", error);
     }
   };
 
@@ -100,16 +96,16 @@ const LeadSource = () => {
       style={{ backgroundColor: "#edf2f7", minHeight: "100vh" }}
     >
       <ToastContainer />
-      <h3 className="mb-4">Lead Source</h3>
+      <h3 className="mb-4">Lead Name</h3>
       <Row>
         <Col md={6}>
           <Card className="shadow-sm border-top border-primary">
             <Card.Body>
               <Card.Title>
-                {isEditing ? "Edit Lead Source" : "Add Lead Source"}
+                {isEditing ? "Edit Lead Name" : "Add Lead Name"}
               </Card.Title>
               <Form onSubmit={handleSubmit}>
-                <Form.Group className="mb-3" controlId="leadType">
+                {/* <Form.Group className="mb-3" controlId="leadType">
                   <Form.Label>Lead Type</Form.Label>
                   <Form.Select
                     value={leadTypeId}
@@ -123,7 +119,7 @@ const LeadSource = () => {
                       </option>
                     ))}
                   </Form.Select>
-                </Form.Group>
+                </Form.Group> */}
 
                 <Form.Group className="mb-3" controlId="sourceName">
                   <Form.Label>Lead Name</Form.Label>
@@ -154,7 +150,7 @@ const LeadSource = () => {
         <Col md={6}>
           <Card className="shadow-sm border-top border-success">
             <Card.Body>
-              <Card.Title>All Lead Sources</Card.Title>
+              <Card.Title>All Lead name</Card.Title>
               {loading ? (
                 <p>Loading...</p>
               ) : (
