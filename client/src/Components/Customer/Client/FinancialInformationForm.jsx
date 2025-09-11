@@ -1,11 +1,9 @@
-
-
-
-import React, { useState } from "react";
+import { useSelector } from "react-redux";
+import React, { useState, useEffect } from "react";
 import { useDispatch } from "react-redux";
 import { Form, Row, Col, Button } from "react-bootstrap";
 import { addFinancialInfo } from "../../../redux/feature/ClientRedux/ClientThunx";
-import {toast} from "react-toastify"
+import { toast } from "react-toastify";
 
 const INSURANCE_OPTIONS = [
   "LIC Policy",
@@ -80,6 +78,9 @@ const initialLoanForm = {
 const FinancialInformationForm = ({ clientId, clientData, onClientCreated }) => {
   const dispatch = useDispatch();
 
+  // Safely access Redux state with default value
+  const user = useSelector((state) => state.client || {});
+
   const [openInsurance, setOpenInsurance] = useState([]);
   const [openInvestments, setOpenInvestments] = useState([]);
   const [openLoans, setOpenLoans] = useState([]);
@@ -92,9 +93,34 @@ const FinancialInformationForm = ({ clientId, clientData, onClientCreated }) => 
   const [investmentFormData, setInvestmentFormData] = useState({});
   const [loanFormData, setLoanFormData] = useState({});
 
+  const [familyMembers, setFamilyMembers] = useState([]);
 
+  useEffect(() => {
+    const fetchClientData = async () => {
+      try {
+        if (!clientId) return; // Avoid fetch if clientId is not available
+        const response = await fetch(`http://localhost:8080/api/client/${clientId}`, {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            // Add any auth headers if required
+          },
+        });
+        const result = await response.json();
+        if (result.success) {
+          setFamilyMembers(result.client.familyMembers || []);
+        } else {
+          console.error("Failed to fetch client data:", result.message);
+          toast.error("Failed to load client data.");
+        }
+      } catch (error) {
+        console.error("Error fetching client data:", error);
+        toast.error("Error loading client data. Check your network.");
+      }
+    };
 
-
+    fetchClientData();
+  }, [clientId]);
 
   const handleCheckboxChange = (option, group) => {
     if (group === "insurance") {
@@ -147,8 +173,6 @@ const FinancialInformationForm = ({ clientId, clientData, onClientCreated }) => 
     }
   };
 
-
-  
   const handleSaveForm = (option, group) => {
     if (group === "insurance") {
       const formData = { ...insuranceFormData[option] };
@@ -191,6 +215,14 @@ const FinancialInformationForm = ({ clientId, clientData, onClientCreated }) => 
     }
   };
 
+  const getCurrentDate = () => {
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, "0");
+    const day = String(today.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  };
+
   const handleCloseForm = (option, group) => {
     if (group === "insurance") {
       setOpenInsurance((prev) => prev.filter((v) => v !== option));
@@ -218,37 +250,48 @@ const FinancialInformationForm = ({ clientId, clientData, onClientCreated }) => 
     }
   };
 
-  // const handleFileChange = (option, group, file) => {
-  //   handleFormChange(option, group, "document", file);
-  // };
-
   const handleFileChange = (option, group, file) => {
-  if (file) {
-    handleFormChange(option, group, "document", file);
-  } else {
-    handleFormChange(option, group, "document", null);
-  }
-};
-
+    if (file) {
+      handleFormChange(option, group, "document", file);
+    } else {
+      handleFormChange(option, group, "document", null);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const financialData = {
-      insurance: insuranceForms,
-      investments: investmentForms,
-      loans: loanForms,
-    };
-    
-    const idToUse = clientData && clientData._id || clientId;
-  
-    const result = await dispatch(addFinancialInfo({ clientId:idToUse, financialData }));
-    if(result){
-    setInsuranceForms([]);
-    setInvestmentForms([]);
-    setLoanForms([]);
-    toast.info("Financial Information Added Successfully....")
-    const clientIdFromRedux = result?.payload;
-    if (onClientCreated && clientIdFromRedux) onClientCreated(clientIdFromRedux);
+
+    try {
+      const financialData = {
+        insurance: insuranceForms,
+        investments: investmentForms,
+        loans: loanForms,
+      };
+
+      const idToUse = clientData?._id || clientId;
+      if (!idToUse) {
+        toast.error("Client ID is missing.");
+        return;
+      }
+
+      const result = await dispatch(addFinancialInfo({ clientId: idToUse, financialData }));
+
+      if (result.payload) {
+        setInsuranceForms([]);
+        setInvestmentForms([]);
+        setLoanForms([]);
+        toast.success("Financial Information Added Successfully!");
+
+        const clientIdFromRedux = result.payload;
+        if (onClientCreated && clientIdFromRedux) {
+          onClientCreated(clientIdFromRedux);
+        }
+      } else {
+        toast.error("Failed to add financial information.");
+      }
+    } catch (error) {
+      console.error("Error submitting financial data:", error);
+      toast.error("Failed to add financial information. Please try again.");
     }
   };
 
@@ -312,7 +355,7 @@ const FinancialInformationForm = ({ clientId, clientData, onClientCreated }) => 
                 <Form.Label>Submission Date</Form.Label>
                 <Form.Control
                   type="date"
-                  value={insuranceFormData[option]?.submissionDate || ""}
+                  value={insuranceFormData[option]?.submissionDate || getCurrentDate()}
                   onChange={(e) =>
                     handleFormChange(option, "insurance", "submissionDate", e.target.value)
                   }
@@ -323,14 +366,21 @@ const FinancialInformationForm = ({ clientId, clientData, onClientCreated }) => 
             <Col md={4}>
               <Form.Group>
                 <Form.Label>Member Name</Form.Label>
-                <Form.Control
-                  type="text"
+                <Form.Select
+                  name="memberName"
                   value={insuranceFormData[option]?.memberName || ""}
                   onChange={(e) =>
                     handleFormChange(option, "insurance", "memberName", e.target.value)
                   }
                   required
-                />
+                >
+                  <option value="">Select Member Name</option>
+                  {familyMembers.map((member) => (
+                    <option key={member._id} value={member.name}>
+                      {member.name}
+                    </option>
+                  ))}
+                </Form.Select>
               </Form.Group>
             </Col>
             <Col md={4}>
@@ -388,14 +438,20 @@ const FinancialInformationForm = ({ clientId, clientData, onClientCreated }) => 
             <Col md={4}>
               <Form.Group>
                 <Form.Label>Mode</Form.Label>
-                <Form.Control
-                  type="text"
+                <Form.Select
                   value={insuranceFormData[option]?.mode || ""}
                   onChange={(e) =>
                     handleFormChange(option, "insurance", "mode", e.target.value)
                   }
                   required
-                />
+                >
+                  <option value="">Select Mode</option>
+                  <option value="Monthly">Monthly</option>
+                  <option value="Quarterly">Quarterly</option>
+                  <option value="Half Yearly">Half Yearly</option>
+                  <option value="Yearly">Yearly</option>
+                  <option value="Single Premium">Single Premium</option>
+                </Form.Select>
               </Form.Group>
             </Col>
             <Col md={4}>
@@ -437,32 +493,21 @@ const FinancialInformationForm = ({ clientId, clientData, onClientCreated }) => 
                 />
               </Form.Group>
             </Col>
-            {/* <Col md={6}>
+            <Col md={6}>
               <Form.Group>
                 <Form.Label>Upload Document</Form.Label>
                 <Form.Control
                   type="file"
-                  onChange={(e) =>
-                    handleFileChange(option, "insurance", e.target.files[0])
-                  }
+                  onChange={(e) => {
+                    if (e.target.files && e.target.files.length > 0) {
+                      handleFileChange(option, "insurance", e.target.files[0]);
+                    } else {
+                      handleFileChange(option, "insurance", null);
+                    }
+                  }}
                 />
               </Form.Group>
-            </Col> */}
-            <Col md={6}>
-  <Form.Group>
-    <Form.Label>Upload Document</Form.Label>
-    <Form.Control
-      type="file"
-      onChange={(e) => {
-        if (e.target.files && e.target.files.length > 0) {
-          handleFileChange(option, "insurance", e.target.files[0]);
-        } else {
-          handleFileChange(option, "insurance", null);
-        }
-      }}
-    />
-  </Form.Group>
-</Col>
+            </Col>
           </Row>
           <Button
             variant="primary"
@@ -491,7 +536,7 @@ const FinancialInformationForm = ({ clientId, clientData, onClientCreated }) => 
                 <Form.Label>Submission Date</Form.Label>
                 <Form.Control
                   type="date"
-                  value={investmentFormData[option]?.submissionDate || ""}
+                  value={investmentFormData[option]?.submissionDate || getCurrentDate()}
                   onChange={(e) =>
                     handleFormChange(option, "investment", "submissionDate", e.target.value)
                   }
@@ -502,14 +547,21 @@ const FinancialInformationForm = ({ clientId, clientData, onClientCreated }) => 
             <Col md={4}>
               <Form.Group>
                 <Form.Label>Member Name</Form.Label>
-                <Form.Control
-                  type="text"
+                <Form.Select
+                  name="memberName"
                   value={investmentFormData[option]?.memberName || ""}
                   onChange={(e) =>
                     handleFormChange(option, "investment", "memberName", e.target.value)
                   }
                   required
-                />
+                >
+                  <option value="">Select Member Name</option>
+                  {familyMembers.map((member) => (
+                    <option key={member._id} value={member.name}>
+                      {member.name}
+                    </option>
+                  ))}
+                </Form.Select>
               </Form.Group>
             </Col>
             <Col md={4}>
@@ -590,32 +642,21 @@ const FinancialInformationForm = ({ clientId, clientData, onClientCreated }) => 
                 />
               </Form.Group>
             </Col>
-            {/* <Col md={6}>
+            <Col md={6}>
               <Form.Group>
                 <Form.Label>Upload Document</Form.Label>
                 <Form.Control
                   type="file"
-                  onChange={(e) =>
-                    handleFileChange(option, "investment", e.target.files[0])
-                  }
+                  onChange={(e) => {
+                    if (e.target.files && e.target.files.length > 0) {
+                      handleFileChange(option, "investment", e.target.files[0]);
+                    } else {
+                      handleFileChange(option, "investment", null);
+                    }
+                  }}
                 />
               </Form.Group>
-            </Col> */}
-            <Col md={6}>
-  <Form.Group>
-    <Form.Label>Upload Document</Form.Label>
-    <Form.Control
-      type="file"
-      onChange={(e) => {
-        if (e.target.files && e.target.files.length > 0) {
-          handleFileChange(option, "investment", e.target.files[0]);
-        } else {
-          handleFileChange(option, "investment", null);
-        }
-      }}
-    />
-  </Form.Group>
-</Col>
+            </Col>
           </Row>
           <Button
             variant="primary"
@@ -644,7 +685,7 @@ const FinancialInformationForm = ({ clientId, clientData, onClientCreated }) => 
                 <Form.Label>Submission Date</Form.Label>
                 <Form.Control
                   type="date"
-                  value={loanFormData[option]?.submissionDate || ""}
+                  value={loanFormData[option]?.submissionDate || getCurrentDate()}
                   onChange={(e) =>
                     handleFormChange(option, "loan", "submissionDate", e.target.value)
                   }
@@ -655,14 +696,21 @@ const FinancialInformationForm = ({ clientId, clientData, onClientCreated }) => 
             <Col md={4}>
               <Form.Group>
                 <Form.Label>Member Name</Form.Label>
-                <Form.Control
-                  type="text"
+                <Form.Select
+                  name="memberName"
                   value={loanFormData[option]?.memberName || ""}
                   onChange={(e) =>
                     handleFormChange(option, "loan", "memberName", e.target.value)
                   }
                   required
-                />
+                >
+                  <option value="">Select Member Name</option>
+                  {familyMembers.map((member) => (
+                    <option key={member._id} value={member.name}>
+                      {member.name}
+                    </option>
+                  ))}
+                </Form.Select>
               </Form.Group>
             </Col>
             <Col md={4}>
@@ -722,6 +770,7 @@ const FinancialInformationForm = ({ clientId, clientData, onClientCreated }) => 
                 <Form.Label>Interest Rate (%)</Form.Label>
                 <Form.Control
                   type="number"
+                  step="0.01"
                   value={loanFormData[option]?.interestRate || ""}
                   onChange={(e) =>
                     handleFormChange(option, "loan", "interestRate", e.target.value)
@@ -735,6 +784,7 @@ const FinancialInformationForm = ({ clientId, clientData, onClientCreated }) => 
                 <Form.Label>Term</Form.Label>
                 <Form.Control
                   type="text"
+                  placeholder="e.g., 5 years, 60 months"
                   value={loanFormData[option]?.term || ""}
                   onChange={(e) =>
                     handleFormChange(option, "loan", "term", e.target.value)
@@ -769,34 +819,21 @@ const FinancialInformationForm = ({ clientId, clientData, onClientCreated }) => 
                 />
               </Form.Group>
             </Col>
-            {/* <Col md={6}>
+            <Col md={6}>
               <Form.Group>
                 <Form.Label>Upload Document</Form.Label>
                 <Form.Control
                   type="file"
-                  onChange={(e) =>
-                    handleFileChange(option, "loan", e.target.files[0])
-                  }
+                  onChange={(e) => {
+                    if (e.target.files && e.target.files.length > 0) {
+                      handleFileChange(option, "loan", e.target.files[0]);
+                    } else {
+                      handleFileChange(option, "loan", null);
+                    }
+                  }}
                 />
               </Form.Group>
-            </Col> */}
-
-            <Col md={6}>
-  <Form.Group>
-    <Form.Label>Upload Document</Form.Label>
-    <Form.Control
-      type="file"
-      onChange={(e) => {
-        if (e.target.files && e.target.files.length > 0) {
-          handleFileChange(option, "loan", e.target.files[0]);
-        } else {
-          handleFileChange(option, "loan", null);
-        }
-      }}
-    />
-  </Form.Group>
-</Col>
-
+            </Col>
           </Row>
           <Button
             variant="primary"
@@ -815,7 +852,7 @@ const FinancialInformationForm = ({ clientId, clientData, onClientCreated }) => 
         </div>
       ))}
 
-      <Button type="submit" className="btn btn-primary">
+      <Button type="submit" className="btn btn-primary mt-3">
         Submit All
       </Button>
     </Form>

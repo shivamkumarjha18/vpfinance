@@ -204,6 +204,31 @@ export const updateClientPersonalDetails = createAsyncThunk(
 )
 
 
+export const updateImage = createAsyncThunk(
+  'client/update/image', 
+  async({firstId,secondID, image}, {rejectWithValue}) => {
+    console.log(firstId)
+    console.log(secondID)
+    console.log(image)
+
+      const formData = new FormData();
+      formData.append("document", image); // 👈 multer.single('document')
+      formData.append("secondID", secondID);
+
+    try {
+      const response = await axios.put(`/api/client/update/image/${firstId}`, formData,{
+        headers:{"Content-Type":"multipart/form-data"}
+      });
+
+      console.log("Update Client Personal Details successfully", response?.data)
+      return response?.data;
+    } catch (error) {
+       return rejectWithValue(error?.response?.data?.error || "An error occured while updating the personal Details of the client.")
+
+    }
+  }
+)
+
 
 // 10. Delete cleint by id
 export const deleteClientById = createAsyncThunk(

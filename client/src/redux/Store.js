@@ -20,7 +20,7 @@ import importantDocumentsReducer from "./feature/ImpDocument/DocumentSlice";
 import LeadCityReducer from "./feature/LeadCity/CitySlice";
 import clientReducer from "./feature/ClientRedux/ClientSlice";
 import KycReducer from "./feature/ClientRedux/KycSlice";
-
+import documentSliceReducer from "./feature/kycdocument/documentslice"
 
 
 export const store = configureStore({
@@ -46,5 +46,6 @@ export const store = configureStore({
     officeDiary: officeDiaryReducer,
     officePurchase: officePurchaseReducer,
     importantDocuments: importantDocumentsReducer,
+    kycdoc:documentSliceReducer
   },
 });

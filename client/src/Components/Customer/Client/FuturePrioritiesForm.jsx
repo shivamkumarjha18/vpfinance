@@ -1,17 +1,16 @@
 
-// import React, { useState } from "react";
+
+
+
+
+// import React, { useState,useEffect } from "react";
 // import { useDispatch } from "react-redux";
 // import { Form, Row, Col, Button } from "react-bootstrap";
 // import { addFuturePrioritiesAndNeeds } from "../../../redux/feature/ClientRedux/ClientThunx";
-// import {toast} from "react-toastify"
+// import { toast } from "react-toastify";
 
 // const futurePriorityOptions = [
-//   [
-//     "Life Insurance",
-//     "Health Insurance",
-//     "Retirement Fund",
-//     "Wealth Creation",
-//   ],
+//   ["Life Insurance", "Health Insurance", "Retirement Fund", "Wealth Creation"],
 //   [
 //     "Child Higher Education",
 //     "Child Professional Education",
@@ -26,10 +25,11 @@
 //   ],
 // ];
 
-// const FuturePrioritiesForm = ({ clientId, onClientCreated }) => {
+// const FuturePrioritiesForm = ({ clientId, clientData, onClientCreated }) => {
 //   const dispatch = useDispatch();
 //   const [futurePriorities, setFuturePriorities] = useState([]);
 //   const [futurePriorityForms, setFuturePriorityForms] = useState({});
+//   const [savedFuturePriorityForms, setSavedFuturePriorityForms] = useState({});
 //   const [needs, setNeeds] = useState({
 //     createdDate: new Date(),
 //     memberName: "",
@@ -42,6 +42,8 @@
 //     portfolioManagement: false,
 //     doorStepServices: false,
 //     purchaseNewProducts: false,
+//     anyCorrection: "",
+//     anyUpdation: "",
 //   });
 
 //   const handleCheckboxChange = (e) => {
@@ -67,16 +69,72 @@
 //       [priority]: {
 //         ...prev[priority],
 //         [field]: field === "approxAmount" ? parseFloat(value) : value,
-//         members: field === "members" ? value.split(',').map(item => item.trim()) : prev[priority]?.members,
+//         members:
+//           field === "members"
+//             ? value.split(",").map((item) => item.trim())
+//             : prev[priority]?.members,
 //       },
 //     }));
 //   };
+//   // const handleFormChange = (priority, field, value) => {
+//   //   setFuturePriorityForms((prev) => ({
+//   //     ...prev,
+//   //     [priority]: {
+//   //       ...prev[priority],
+//   //       [field]: Array.isArray(value) ? value : value.split(", ").filter(Boolean), // Handle multiple or single input
+//   //     },
+//   //   }));
+//   // };
 
 //   const handleSaveForm = (priority) => {
-//     console.log(`Saving form for ${priority}:`, futurePriorityForms[priority]);
-//     // when i save this form save that priority in state and clear the form and close
-    
+//     const formData = futurePriorityForms[priority];
+
+//     if (
+//       !formData?.priorityName ||
+//       !formData?.members ||
+//       !formData?.approxAmount ||
+//       !formData?.duration
+//     ) {
+//       toast.error("Please complete all required fields before saving.");
+//       return;
+//     }
+
+//     // Save to saved forms
+//     setSavedFuturePriorityForms((prev) => ({
+//       ...prev,
+//       [priority]: formData,
+//     }));
+
+//     // Clear current form
+//     setFuturePriorityForms((prev) => {
+//       const newForms = { ...prev };
+//       delete newForms[priority];
+//       return newForms;
+//     });
+
+//     // Close the form UI
+//     setFuturePriorities((prev) => prev.filter((p) => p !== priority));
+//     toast.success(`${priority} saved.`);
 //   };
+// const [familyMembers, setFamilyMembers] = useState([])
+
+// useEffect(() => {
+//     const fetchClientData = async () => {
+//       try {
+//         const response = await fetch(`http://localhost:8080/api/client/${clientId}`);
+//         const result = await response.json();
+//         if (result.success) {
+//           setFamilyMembers(result.client.familyMembers || []);
+//         } else {
+//           console.error("Failed to fetch client data:", result.message);
+//         }
+//       } catch (error) {
+//         console.error("Error fetching client data:", error);
+//       }
+//     };
+//     fetchClientData();
+//   }, [clientId]);
+
 
 //   const handleCloseForm = (priority) => {
 //     setFuturePriorityForms((prev) => {
@@ -90,24 +148,34 @@
 //   const handleSubmit = async (e) => {
 //     e.preventDefault();
 
-//     // Aggregate future priorities data
-//     const aggregatedFuturePriorities = futurePriorities.map((priority) => ({
-//       priorityName: futurePriorityForms[priority]?.priorityName || "",
-//       members: futurePriorityForms[priority]?.members || [],
-//       approxAmount: futurePriorityForms[priority]?.approxAmount || 0,
-//       duration: futurePriorityForms[priority]?.duration || "",
-//       remark: futurePriorityForms[priority]?.remark || "",
-//     }));
+//     const aggregatedFuturePriorities = Object.entries(savedFuturePriorityForms).map(
+//       ([priority, data]) => ({
+//         priorityName: data?.priorityName || "",
+//         members: data?.members || [],
+//         approxAmount: data?.approxAmount || 0,
+//         duration: data?.duration || "",
+//         remark: data?.remark || "",
+//       })
+//     );
 
-//     console.log("Aggregated Future Priorities:", aggregatedFuturePriorities);
+//     const idToUse = clientData && clientData._id || clientId;
+//     console.log("IdToUse", idToUse)
 
-//     const result = await dispatch(addFuturePrioritiesAndNeeds({ clientId, futurePriorities: aggregatedFuturePriorities, needs }));
-//     const clientIdFromRedux = result?.payload;
+//     const result = await dispatch(
+//       addFuturePrioritiesAndNeeds({
+//         clientId : idToUse,
+//         futurePriorities: aggregatedFuturePriorities,
+//         needs,
+//       })
+//     );
+
+//     if(result){
+//         const clientIdFromRedux = result?.payload;
 //     if (onClientCreated && clientIdFromRedux) onClientCreated(clientIdFromRedux);
 
-//     // Clear form data after submission
 //     setFuturePriorities([]);
 //     setFuturePriorityForms({});
+//     setSavedFuturePriorityForms({});
 //     setNeeds({
 //       createdDate: new Date(),
 //       memberName: "",
@@ -120,13 +188,16 @@
 //       portfolioManagement: false,
 //       doorStepServices: false,
 //       purchaseNewProducts: false,
+//       anyCorrection: "",
+//       anyUpdation: "",
 //     });
-//     toast.info("Future Priorities Added Successfully.")
+
+//     toast.info("Future Priorities Added Successfully.");
+//     }
 //   };
 
 //   return (
 //     <Form onSubmit={handleSubmit}>
-//       {/* Future Priorities in 3 columns */}
 //       <Row className="mb-3">
 //         {futurePriorityOptions.map((column, colIdx) => (
 //           <Col md={4} key={colIdx}>
@@ -144,7 +215,6 @@
 //         ))}
 //       </Row>
 
-//       {/* Dynamic forms for selected future priorities */}
 //       {futurePriorities.map((priority) => (
 //         <div key={priority} className="border p-3 mb-3">
 //           <h5 className="text-info">{priority} Form</h5>
@@ -162,19 +232,38 @@
 //                 />
 //               </Form.Group>
 //             </Col>
-//             <Col md={4}>
+//             {/* <Col md={4}>
 //               <Form.Group>
 //                 <Form.Label>Members</Form.Label>
 //                 <Form.Control
 //                   type="text"
-//                   value={futurePriorityForms[priority]?.members?.join(', ') || ""}
+//                   value={
+//                     futurePriorityForms[priority]?.members?.join(", ") || ""
+//                   }
 //                   onChange={(e) =>
 //                     handleFormChange(priority, "members", e.target.value)
 //                   }
 //                   required
 //                 />
 //               </Form.Group>
-//             </Col>
+//             </Col> */}
+//        <Col md={4}>
+//       <Form.Select
+//   name="members"
+//   value={futurePriorityForms[priority]?.members || ""}
+//   onChange={(e) => handleFormChange(priority, "members", e.target.value)}
+//   required
+// >
+//   <option value="" disabled>
+//     Select Member
+//   </option>
+//   {familyMembers.map((member) => (
+//     <option key={member._id} value={member.name}>
+//       {member.name}
+//     </option>
+//   ))}
+// </Form.Select>
+// </Col>
 //             <Col md={4}>
 //               <Form.Group>
 //                 <Form.Label>Approx Amount</Form.Label>
@@ -216,17 +305,10 @@
 //               </Form.Group>
 //             </Col>
 //           </Row>
-//           <Button
-//             variant="primary"
-//             className="me-2"
-//             onClick={() => handleSaveForm(priority)}
-//           >
+//           <Button variant="primary" className="me-2" onClick={() => handleSaveForm(priority)}>
 //             Save
 //           </Button>
-//           <Button
-//             variant="secondary"
-//             onClick={() => handleCloseForm(priority)}
-//           >
+//           <Button variant="secondary" onClick={() => handleCloseForm(priority)}>
 //             Close
 //           </Button>
 //         </div>
@@ -276,14 +358,15 @@
 //           />
 //         </Col>
 //       </Row>
+
 //       <Row className="mb-3">
 //         <Col md={4}>
-//           <Form.Group controlId="financialProducts">
+//           <Form.Group controlId="financialProduct">
 //             <Form.Label>Financial Products</Form.Label>
 //             <Form.Control
 //               type="text"
-//               name="financialProducts"
-//               value={needs.financialProducts}
+//               name="financialProduct"
+//               value={needs.financialProduct}
 //               onChange={handleInputChange}
 //             />
 //           </Form.Group>
@@ -311,6 +394,7 @@
 //           </Form.Group>
 //         </Col>
 //       </Row>
+
 //       <Button type="submit" className="btn btn-primary">
 //         Submit
 //       </Button>
@@ -319,13 +403,16 @@
 // };
 
 // export default FuturePrioritiesForm;
+ 
 
 
 
 
 
 
-import React, { useState } from "react";
+
+
+import React, { useState, useEffect } from "react";
 import { useDispatch } from "react-redux";
 import { Form, Row, Col, Button } from "react-bootstrap";
 import { addFuturePrioritiesAndNeeds } from "../../../redux/feature/ClientRedux/ClientThunx";
@@ -367,6 +454,25 @@ const FuturePrioritiesForm = ({ clientId, clientData, onClientCreated }) => {
     anyCorrection: "",
     anyUpdation: "",
   });
+
+  const [familyMembers, setFamilyMembers] = useState([]);
+
+  useEffect(() => {
+    const fetchClientData = async () => {
+      try {
+        const response = await fetch(`http://localhost:8080/api/client/${clientId}`);
+        const result = await response.json();
+        if (result.success) {
+          setFamilyMembers(result.client.familyMembers || []);
+        } else {
+          console.error("Failed to fetch client data:", result.message);
+        }
+      } catch (error) {
+        console.error("Error fetching client data:", error);
+      }
+    };
+    fetchClientData();
+  }, [clientId]);
 
   const handleCheckboxChange = (e) => {
     const { name, checked } = e.target;
@@ -412,10 +518,16 @@ const FuturePrioritiesForm = ({ clientId, clientData, onClientCreated }) => {
       return;
     }
 
+    // Add submissionDate here
+    const formWithDate = {
+      ...formData,
+      submissionDate: new Date().toISOString(),
+    };
+
     // Save to saved forms
     setSavedFuturePriorityForms((prev) => ({
       ...prev,
-      [priority]: formData,
+      [priority]: formWithDate,
     }));
 
     // Clear current form
@@ -449,44 +561,47 @@ const FuturePrioritiesForm = ({ clientId, clientData, onClientCreated }) => {
         approxAmount: data?.approxAmount || 0,
         duration: data?.duration || "",
         remark: data?.remark || "",
+        submissionDate: data?.submissionDate || new Date().toISOString(), // ✅ ensure submissionDate
       })
     );
 
     const idToUse = clientData && clientData._id || clientId;
-    console.log("IdToUse", idToUse)
 
     const result = await dispatch(
       addFuturePrioritiesAndNeeds({
-        clientId : idToUse,
+        clientId: idToUse,
         futurePriorities: aggregatedFuturePriorities,
-        needs,
+        needs: {
+          ...needs,
+          createdDate: new Date(), // ensure date in needs as well
+        },
       })
     );
 
-    if(result){
-        const clientIdFromRedux = result?.payload;
-    if (onClientCreated && clientIdFromRedux) onClientCreated(clientIdFromRedux);
+    if (result) {
+      const clientIdFromRedux = result?.payload;
+      if (onClientCreated && clientIdFromRedux) onClientCreated(clientIdFromRedux);
 
-    setFuturePriorities([]);
-    setFuturePriorityForms({});
-    setSavedFuturePriorityForms({});
-    setNeeds({
-      createdDate: new Date(),
-      memberName: "",
-      financialProduct: "",
-      financialCompany: "",
-      planName: "",
-      documents: [],
-      financialCalculation: false,
-      assesmentOfNeed: false,
-      portfolioManagement: false,
-      doorStepServices: false,
-      purchaseNewProducts: false,
-      anyCorrection: "",
-      anyUpdation: "",
-    });
+      setFuturePriorities([]);
+      setFuturePriorityForms({});
+      setSavedFuturePriorityForms({});
+      setNeeds({
+        createdDate: new Date(),
+        memberName: "",
+        financialProduct: "",
+        financialCompany: "",
+        planName: "",
+        documents: [],
+        financialCalculation: false,
+        assesmentOfNeed: false,
+        portfolioManagement: false,
+        doorStepServices: false,
+        purchaseNewProducts: false,
+        anyCorrection: "",
+        anyUpdation: "",
+      });
 
-    toast.info("Future Priorities Added Successfully.");
+      toast.info("Future Priorities Added Successfully.");
     }
   };
 
@@ -527,19 +642,21 @@ const FuturePrioritiesForm = ({ clientId, clientData, onClientCreated }) => {
               </Form.Group>
             </Col>
             <Col md={4}>
-              <Form.Group>
-                <Form.Label>Members</Form.Label>
-                <Form.Control
-                  type="text"
-                  value={
-                    futurePriorityForms[priority]?.members?.join(", ") || ""
-                  }
-                  onChange={(e) =>
-                    handleFormChange(priority, "members", e.target.value)
-                  }
-                  required
-                />
-              </Form.Group>
+              <Form.Select
+                name="members"
+                value={futurePriorityForms[priority]?.members || ""}
+                onChange={(e) => handleFormChange(priority, "members", e.target.value)}
+                required
+              >
+                <option value="" disabled>
+                  Select Member
+                </option>
+                {familyMembers.map((member) => (
+                  <option key={member._id} value={member.name}>
+                    {member.name}
+                  </option>
+                ))}
+              </Form.Select>
             </Col>
             <Col md={4}>
               <Form.Group>

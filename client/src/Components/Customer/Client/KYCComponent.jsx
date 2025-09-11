@@ -711,7 +711,7 @@ const KYCComponent = ({ id, familyMembers }) => {
       </Table>
 
       {/* Image Preview Modal */}
-      <Modal show={showPreviewModal} onHide={() => setShowPreviewModal(false)} centered size="lg">
+      {/* <Modal show={showPreviewModal} onHide={() => setShowPreviewModal(false)} centered size="lg">
         <Modal.Header closeButton>
           <Modal.Title>Document Preview</Modal.Title>
         </Modal.Header>
@@ -735,7 +735,63 @@ const KYCComponent = ({ id, familyMembers }) => {
             </div>
           )}
         </Modal.Body>
-      </Modal>
+      </Modal> */}
+      <Modal show={showPreviewModal} onHide={() => setShowPreviewModal(false)} centered size="lg">
+  <Modal.Header closeButton>
+    <Modal.Title>Document Preview</Modal.Title>
+  </Modal.Header>
+  <Modal.Body className="text-center">
+    {activeImage && (
+      <div>
+        <Image
+          src={activeImage}
+          alt="Preview"
+          fluid
+          style={{ maxHeight: "80vh", objectFit: "contain" }}
+        />
+    <div className="mt-3 d-flex justify-content-center gap-2">
+  <Button
+    variant="primary"
+    onClick={() => downloadImage(activeImage, "document")}
+  >
+    Download Document
+  </Button>
+  <Button
+    variant="warning"   // 🔥 Yellow button
+    onClick={() => {
+      const printWindow = window.open("", "_blank");
+      printWindow.document.write(`
+        <html>
+          <head>
+            <title>KYC Document</title>
+            <style>
+              body { text-align: center; margin: 0; padding: 20px; }
+              img { max-width: 100%; max-height: 90vh; }
+            </style>
+          </head>
+          <body>
+            <img src="${activeImage}" alt="KYC Document" />
+            <script>
+              window.onload = function() {
+                window.print();
+                window.onafterprint = function() { window.close(); }
+              }
+            </script>
+          </body>
+        </html>
+      `);
+      printWindow.document.close();
+    }}
+  >
+    Print Document
+  </Button>
+</div>
+
+      </div>
+    )}
+  </Modal.Body>
+</Modal>
+
     </div>
   );
 };

@@ -1,38 +1,52 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import DisplayClient from "./DisplayClient";
-import ClientForm  from "./ClientFirstFrom"
+import ClientForm from "./ClientFirstFrom";
+import { useParams } from "react-router-dom";
 
 const ClientLeadTabs = () => {
+  const location = useLocation();
   const [activeTab, setActiveTab] = useState("add");
-  const [editId, setEditId] = useState(""); // 👈 Track which lead is being edited
-  console.log(editId, "id client tab");
+  const [editId, setEditId] = useState(null);
+
+  const {tabs} = useParams()
+
+  useEffect(()=>{
+    if (tabs == "proposed") {
+
+      setActiveTab("add")
+    }
+  },[])
+
+  useEffect(() => {
+    if (location.state?.tab) {
+      setActiveTab(location.state.tab); // agar route se tab aaya ho to use set karo
+    }
+  }, [location.state]);
+
   return (
-    <div className=" p-4 mt-4">
+    <div className="p-4 mt-4">
       {/* Tab Buttons */}
       <div className="d-flex mb-3">
         <button
-          className={`btn btn-${
-            activeTab === "add" ? "primary" : "outline-primary"
-          } me-2`}
+          className={`btn btn-${activeTab === "add" ? "primary" : "outline-primary"} me-2`}
           onClick={() => {
-            setEditId(null); // clear any editing state when adding fresh
+            setEditId(null);
             setActiveTab("add");
           }}
         >
           Add Client Lead
         </button>
         <button
-          className={`btn btn-${
-            activeTab === "display" ? "primary" : "outline-primary"
-          }`}
+          className={`btn btn-${activeTab === "display" ? "primary" : "outline-primary"}`}
           onClick={() => setActiveTab("display")}
         >
-           Client Leads
+          Client Leads
         </button>
       </div>
 
       {/* Tab Content */}
-      <div  >
+      <div>
         {activeTab === "add" && <ClientForm editId={editId} />}
         {activeTab === "display" && (
           <DisplayClient setActiveTab={setActiveTab} setEditId={setEditId} />

@@ -902,6 +902,7 @@
 // };
 
 // export default Addtask;
+
 import React, { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { CKEditor } from "@ckeditor/ckeditor5-react";
@@ -982,6 +983,7 @@ const Addtask = ({ on, data, onSuccess }) => {
   const [activeTab, setActiveTab] = useState("tab_1");
   const [submitSuccess, setSubmitSuccess] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  
 
   // Clear messages when component unmounts
   useEffect(() => {
@@ -1601,7 +1603,7 @@ const Addtask = ({ on, data, onSuccess }) => {
                 </div>
 
                 {/* Download Forms Tab */}
-                <div
+                {/* <div
                   className={`tab-pane fade ${
                     activeTab === "tab_6" ? "show active" : ""
                   }`}
@@ -1768,7 +1770,224 @@ const Addtask = ({ on, data, onSuccess }) => {
                       ))}
                     </div>
                   </div>
+          
+                </div> */}
+                <div
+  className={`tab-pane fade ${
+    activeTab === "tab_6" ? "show active" : ""
+  }`}
+  id="tab_6"
+>
+  <div className="card">
+    <div className="card-header bg-light d-flex justify-content-between align-items-center">
+      <h4 className="card-title mb-0">Form Checklists</h4>
+      <button
+        type="button"
+        className="btn btn-sm"
+        style={{ backgroundColor: "#2B3A4A", color: "white" }}
+        onClick={addFormChecklist}
+      >
+        <FaPlus className="me-1" /> Add Form
+      </button>
+    </div>
+    <div className="card-body">
+      {/* Debug Information - Remove in production */}
+      {/* <div className="alert alert-info">
+        <small>
+          <strong>Debug Info:</strong><br/>
+          formData exists: {formData ? 'Yes' : 'No'}<br/>
+          formChecklists length: {formData?.formChecklists?.length || 0}<br/>
+          flat exists: {flat ? 'Yes' : 'No'}<br/>
+          flat formChecklists length: {flat?.formChecklists?.length || 0}
+        </small>
+      </div> */}
+
+      {/* Show message if no form checklists */}
+      {(!formData?.formChecklists || formData.formChecklists.length === 0) ? (
+        <div className="text-center py-4">
+          <p className="text-muted">No form checklists added yet.</p>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={addFormChecklist}
+          >
+            Add First Form Checklist
+          </button>
+        </div>
+      ) : (
+        // Render form checklists
+        formData.formChecklists.map((item, index) => (
+          <div
+            key={index}
+            className="border rounded p-3 mb-3"
+          >
+            <div className="row g-3 align-items-end">
+              {/* Form Name */}
+              <div className="col-md-3">
+                <div className="form-group">
+                  <label className="form-label">Form Name</label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    value={item?.name || ""}
+                    onChange={(e) =>
+                      updateFormChecklist(
+                        index,
+                        "name",
+                        e.target.value
+                      )
+                    }
+                    placeholder={`Form name ${index + 1}`}
+                  />
                 </div>
+              </div>
+
+              {/* Blank Form */}
+              <div className="col-md-3">
+                <div className="form-group">
+                  <label className="form-label">Blank Form</label>
+                  
+                  {/* Show existing image if available and not in edit mode */}
+                  {item?.downloadFormUrl && 
+                   typeof item.downloadFormUrl === 'string' && 
+                   !editDownloadImage ? (
+                    <div className="d-flex align-items-center">
+                      <img
+                        src={`http://localhost:8080/images/${item.downloadFormUrl}`}
+                        alt="Blank Form"
+                        className="img-thumbnail me-2"
+                        style={{ width: "50px", height: "50px", objectFit: "cover" }}
+                        onError={(e) => {
+                          console.log('Image load error:', e);
+                          e.target.style.display = 'none';
+                        }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => SetEditDownloadImage(true)}
+                        className="btn btn-sm btn-dark"
+                      >
+                        Edit
+                      </button>
+                    </div>
+                  ) : (
+                    // Show file input
+                    <div>
+                      <input
+                        type="file"
+                        className="form-control"
+                        onChange={(e) =>
+                          updateFormChecklist(
+                            index,
+                            "downloadFormUrl",
+                            e.target.files[0]
+                          )
+                        }
+                        accept="image/*,.pdf"
+                      />
+                      {item?.downloadFormUrl &&
+                        typeof item.downloadFormUrl === "string" && (
+                          <small className="text-success">
+                            Existing file: {item.downloadFormUrl}
+                          </small>
+                        )}
+                      {editDownloadImage && (
+                        <button
+                          type="button"
+                          onClick={() => SetEditDownloadImage(false)}
+                          className="btn btn-sm btn-danger mt-2"
+                        >
+                          Cancel
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Sample Form */}
+              <div className="col-md-3">
+                <div className="form-group">
+                  <label className="form-label">Sample Form</label>
+                  
+                  {/* Show existing image if available and not in edit mode */}
+                  {item?.sampleFormUrl && 
+                   typeof item.sampleFormUrl === 'string' && 
+                   !editDownloadSampleImage ? (
+                    <div className="d-flex align-items-center">
+                      <img
+                        src={`http://localhost:8080/images/${item.sampleFormUrl}`}
+                        alt="Sample Form"
+                        className="img-thumbnail me-2"
+                        style={{ width: "50px", height: "50px", objectFit: "cover" }}
+                        onError={(e) => {
+                          console.log('Image load error:', e);
+                          e.target.style.display = 'none';
+                        }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => SetEditDownloadSampleImage(true)}
+                        className="btn btn-sm btn-dark"
+                      >
+                        Edit
+                      </button>
+                    </div>
+                  ) : (
+                    // Show file input
+                    <div>
+                      <input
+                        type="file"
+                        className="form-control"
+                        onChange={(e) =>
+                          updateFormChecklist(
+                            index,
+                            "sampleFormUrl",
+                            e.target.files[0]
+                          )
+                        }
+                        accept="image/*,.pdf"
+                      />
+                      {item?.sampleFormUrl &&
+                        typeof item.sampleFormUrl === "string" && (
+                          <small className="text-success">
+                            Existing file: {item.sampleFormUrl}
+                          </small>
+                        )}
+                      {editDownloadSampleImage && (
+                        <button
+                          type="button"
+                          onClick={() => SetEditDownloadSampleImage(false)}
+                          className="btn btn-sm btn-danger mt-2"
+                        >
+                          Cancel
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Remove Button */}
+              <div className="col-md-3 text-end">
+                {formData.formChecklists.length > 1 && (
+                  <button
+                    type="button"
+                    className="btn btn-danger btn-sm"
+                    onClick={() => removeFormChecklist(index)}
+                  >
+                    <FaTrash className="me-1" />
+                    Remove
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        ))
+      )}
+    </div>
+  </div>
+</div>
               </div>
             </div>
           </div>

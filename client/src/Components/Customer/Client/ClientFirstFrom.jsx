@@ -15,6 +15,7 @@ import FinancialInformationForm from "./FinancialInformationForm";
 import FuturePrioritiesForm from "./FuturePrioritiesForm";
 import ProposedPlanForm from "./ProposedPlanForm";
 import { FaUser, FaUsers, FaRupeeSign, FaBullseye } from "react-icons/fa";
+// import { useParams } from "react-router-dom";
 
 const ClientFirstFrom = () => {
   const navigate = useNavigate();
@@ -24,6 +25,17 @@ const ClientFirstFrom = () => {
   const [clientId, setClientId] = useState(id || "");
   const [isEdit, setIsEdit] = useState(false);
   const [clientData, setClientData] = useState(null);
+
+
+// proposed
+
+const { tabs } = useParams();
+
+useEffect(()=>{
+  if (tabs == "proposed") {
+    setActiveTab("proposed")
+  }
+},[])
 
   useEffect(() => {
     dispatch(getAllOccupationTypes());

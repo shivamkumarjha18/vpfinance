@@ -29,11 +29,13 @@ import { useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { getClientById } from "../../../redux/feature/ClientRedux/ClientThunx";
 import TasksTab from "../TaskTab";
+import { updateImage } from "../../../redux/feature/ClientRedux/ClientThunx";
 import {
   updateProposedStatus,
   getAllClients,
 } from "../../../redux/feature/ClientRedux/ClientThunx";
 import { toast } from "react-toastify";
+import { Link } from "react-bootstrap-icons";
 
 const CustomerDetail = () => {
   const [tabIndex, setTabIndex] = useState(0);
@@ -48,11 +50,26 @@ const CustomerDetail = () => {
   const [proposedPlans, setproposedPlans] = useState([]);
   const [plans, setPlan] = useState({});
   const [showEditStatus, setShowEditStatus] = useState({
-    
+
     id: null,
   });
 
-  
+  const [editImage, setEditImage] = useState(true);
+  const [file, setFile] = useState(null); // store file object
+  const [preview, setPreview] = useState(null); // store preview URL
+
+  const handleFileChangeimage = (e) => {
+    const selectedFile = e.target.files[0]; // get the first file
+    if (selectedFile) {
+      setFile(selectedFile);
+      setPreview(URL.createObjectURL(selectedFile)); // create preview URL
+    }
+  };
+
+
+
+
+
 
   const dispatch = useDispatch();
   const options = ["Pending", "Proposed", "Accepted"];
@@ -74,7 +91,7 @@ const CustomerDetail = () => {
       .then((res) => {
         console.log(res);
         toast.success("Client status updated successfully");
-        setShowEditStatus({id:null});
+        setShowEditStatus({ id: null });
         // dispatch(getAllClients());
         init();
 
@@ -84,6 +101,28 @@ const CustomerDetail = () => {
         toast.error(err || "Failed to update client status");
       });
   };
+
+
+  const fillimage = async (firstId, secondID, image) => {
+
+    console.log(firstId)
+    console.log(secondID)
+    console.log(image)
+
+    dispatch(updateImage({ firstId, secondID, image })).unwrap().then((res) => {
+      console.log(res);
+      toast.success("Client image updated successfully");
+      setEditImage(true)
+      init();
+      // setShowEditStatus({ id: null });
+      // dispatch(getAllClients());
+      init();
+    })
+      .catch((err) => {
+        console.log(err);
+        toast.error(err || "Failed to update client status");
+      });
+  }
 
   const handleOpenModal = (type) => {
     setModalType(type);
@@ -102,6 +141,7 @@ const CustomerDetail = () => {
   };
 
   const user = useSelector((state) => state.client);
+  console.log("user", user)
 
   const [showKycForm, setShowKycForm] = useState(false);
   const [kycStatus, setKycStatus] = useState(
@@ -146,19 +186,22 @@ const CustomerDetail = () => {
 
   console.log(id);
   console.log(showEditStatus);
-  
+
 
   // const dispatch = useDispatch();
 
-   const init = async () => {
-      const res = await dispatch(getClientById(id)).unwrap();
-      console.log("client Details fetched successfully", res);
-      setUserData(res?.client);
-      console.log(res?.client?.proposedPlan);
 
-      setfuturePriorities(userData?.futurePriorities?.futurePriorities);
-      setproposedPlans(userData?.proposedPlan);
-    };
+  const init = async () => {
+    const res = await dispatch(getClientById(id)).unwrap();
+    console.log("client Details fetched successfully", res);
+    setUserData(res?.client);
+    console.log(res?.client?.proposedPlan);
+
+    setfuturePriorities(userData?.futurePriorities?.futurePriorities);
+    setproposedPlans(userData?.proposedPlan);
+  };
+
+
 
 
   useEffect(() => {
@@ -263,6 +306,8 @@ const CustomerDetail = () => {
     (member) => member.name && member.name.trim() !== ""
   );
 
+  console.log(userData)
+
   return (
     <>
       {!userData ? (
@@ -282,7 +327,44 @@ const CustomerDetail = () => {
 
           <div className="profile-grid">
             {/* Profile Card */}
+
             <div className="profile-card">
+
+              {(userData?.personalDetails?.profilepic && editImage) ? (
+                <>
+                
+                <div>
+                  <img
+                    src={`http://localhost:8080${userData.personalDetails.profilepic}`}
+                    alt="Profile"
+                    style={{ width: "150px", height: "150px", borderRadius: "50%" }}
+                  />
+                </div>
+                <button onClick={()=>setEditImage(false)}>edit image</button>
+                </>
+
+              ) : (
+
+
+                <div>
+                  <input type="file" accept="image/*" onChange={handleFileChangeimage} />
+
+                  {preview && (
+                    <div>
+                      <p>Preview:</p>
+                      <img
+                        src={preview}
+                        alt="preview"
+                        style={{ width: "150px", height: "150px", borderRadius: "50%" }}
+                      />
+                    </div>
+                  )}
+                  <button onClick={() => { fillimage(userData?._id, userData?.personalDetails?._id, file) }}>save image</button>
+                  <button onClick={() => { setEditImage(true)}}>cancel</button>
+                </div>
+              )
+              }
+
               <div className="profile-info">
                 <h2 className="profile-name">
                   {userData?.personalDetails?.name || "N/A"}
@@ -353,8 +435,9 @@ const CustomerDetail = () => {
                       aria-labelledby="kycModalLabel"
                       aria-hidden="true"
                     >
-                      <div className="modal-dialog">
+                      <div className="modal-dialog modal-lg">
                         <div className="modal-content">
+                          {/* Modal Header */}
                           <div className="modal-header">
                             <h5 className="modal-title" id="kycModalLabel">
                               KYC Upload & Status
@@ -367,22 +450,23 @@ const CustomerDetail = () => {
                             ></button>
                           </div>
 
+                          {/* Modal Body */}
                           <div className="modal-body">
                             <p>
                               <strong>Current KYC Status:</strong>{" "}
                               <span
-                                className={`badge bg-${
-                                  kycStatus === "Approved"
-                                    ? "success"
-                                    : kycStatus === "Rejected"
+                                className={`badge bg-${kycStatus === "Approved"
+                                  ? "success"
+                                  : kycStatus === "Rejected"
                                     ? "danger"
                                     : "warning"
-                                }`}
+                                  }`}
                               >
                                 {kycStatus}
                               </span>
                             </p>
 
+                            {/* File Upload */}
                             <div className="mb-2">
                               <label htmlFor="kycFile" className="form-label">
                                 Upload Document
@@ -396,6 +480,7 @@ const CustomerDetail = () => {
                               />
                             </div>
 
+                            {/* Status Dropdown */}
                             <div className="mb-3">
                               <label htmlFor="kycStatus" className="form-label">
                                 KYC Status
@@ -411,8 +496,12 @@ const CustomerDetail = () => {
                                 <option value="Rejected">Rejected</option>
                               </select>
                             </div>
+
+                            {/* Document Preview */}
+
                           </div>
 
+                          {/* Modal Footer */}
                           <div className="modal-footer">
                             <button
                               type="button"
@@ -433,6 +522,8 @@ const CustomerDetail = () => {
                       </div>
                     </div>
                   </div>
+
+
                 </div>
 
                 <div className="profile-stats">
@@ -484,7 +575,7 @@ const CustomerDetail = () => {
                     <FaIdCardAlt size={24} />
                   </div>
                   <div>
-                    <h3>Referred By</h3>
+                    <h3>{userData?.personalDetails?.leadSource || "N/A"}</h3>
                     <p>{userData?.personalDetails?.leadPerson || "N/A"}</p>
                   </div>
                 </div>
@@ -552,6 +643,91 @@ const CustomerDetail = () => {
                         <div className="col-md-12">
                           <div className="card shadow-sm h-100">
                             <div className="card-body">
+                              <style jsx>{`
+        .card-body {
+          background: #ffffff;
+          border-radius: 12px;
+          box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+          padding: 1.5rem;
+          transition: all 0.3s ease-in-out;
+        }
+
+        .card-body:hover {
+          box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+          transform: translateY(-2px);
+        }
+
+        .card-title {
+          font-size: 1.25rem;
+          font-weight: 600;
+          color: #3498db;
+          border-bottom: 2px solid #3498db;
+          padding-bottom: 0.5rem;
+          margin-bottom: 1.5rem;
+          display: flex;
+          align-items: center;
+        }
+
+        .detail-item {
+          background: #f8f9fa;
+          border: 1px solid #e9ecef;
+          border-radius: 8px;
+          padding: 0.75rem 1rem;
+          transition: background-color 0.2s ease;
+        }
+
+        .detail-item:hover {
+          background-color: #e9ecef;
+        }
+
+        .text-muted {
+          color: #6c757d;
+          font-weight: 500;
+        }
+
+        .fw-semibold {
+          color: #2c3e50;
+          font-weight: 600;
+          word-break: break-word;
+        }
+
+        .col-md-6 {
+          margin-bottom: 1rem;
+        }
+
+        /* WhatsApp and Mobile specific styling */
+        .whatsapp-mobile {
+          display: flex;
+          flex-direction: column;
+          gap: 0.5rem;
+        }
+
+        .whatsapp-mobile .text-muted {
+          display: flex;
+          align-items: center;
+          gap: 0.25rem;
+        }
+
+        .whatsapp-mobile .fw-semibold {
+          margin-left: 1.5rem;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+          .card-body {
+            padding: 1rem;
+          }
+
+          .card-title {
+            font-size: 1.1rem;
+          }
+
+          .detail-item {
+            padding: 0.5rem 0.75rem;
+          }
+        }
+      `}</style>
+
                               <h5 className="card-title text-[#3498db] mb-4 border-bottom pb-2">
                                 <FiUser className="me-2" />
                                 Basic Information
@@ -562,12 +738,9 @@ const CustomerDetail = () => {
                                 <div className="col-md-6">
                                   <div className="detail-item d-flex align-items-center mb-3">
                                     <div className="d-flex flex-grow-1">
-                                      <span className="text-muted me-2">
-                                        Group Code:
-                                      </span>
+                                      <span className="text-muted me-2">Group Code:</span>
                                       <span className="fw-semibold">
-                                        {userData?.personalDetails?.groupCode ||
-                                          "N/A"}
+                                        {userData?.personalDetails?.groupCode || "N/A"}
                                       </span>
                                     </div>
                                   </div>
@@ -575,12 +748,9 @@ const CustomerDetail = () => {
                                 <div className="col-md-6">
                                   <div className="detail-item d-flex align-items-center mb-3">
                                     <div className="d-flex flex-grow-1">
-                                      <span className="text-muted me-2">
-                                        Group Head:
-                                      </span>
+                                      <span className="text-muted me-2">Group Head:</span>
                                       <span className="fw-semibold">
-                                        {userData?.personalDetails
-                                          ?.familyHead || "N/A"}
+                                        {userData?.personalDetails?.groupName || "N/A"}
                                       </span>
                                     </div>
                                   </div>
@@ -589,13 +759,30 @@ const CustomerDetail = () => {
                                 {/* Second Row - 2 items in one line */}
                                 <div className="col-md-6">
                                   <div className="detail-item d-flex align-items-center mb-3">
+                                    <div className="whatsapp-mobile">
+                                      <div className="d-flex align-items-center">
+                                        <span className="text-muted me-2 mb-2 d-flex align-items-center">
+                                          🟢 WhatsApp:
+                                        </span>
+                                        <span className="fw-semibold">
+                                          {userData?.personalDetails?.whatsappNo || "N/A"}
+                                        </span>
+                                      </div>
+                                      <div className="d-flex align-items-center">
+                                        <span className="text-muted me-2 ms-1">📱 Mobile no:</span>
+                                        <span className="fw-semibold">
+                                          {userData?.personalDetails?.mobileNo || "N/A"}
+                                        </span>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                                <div className="col-md-6">
+                                  <div className="detail-item d-flex align-items-center mb-3">
                                     <div className="d-flex flex-grow-1">
-                                      <span className="text-muted me-2">
-                                        WhatsApp:
-                                      </span>
+                                      <span className="text-muted me-2">PA Name:</span>
                                       <span className="fw-semibold">
-                                        {userData?.personalDetails
-                                          ?.whatsappNo || "N/A"}
+                                        {userData?.personalDetails?.paName || "N/A"}
                                       </span>
                                     </div>
                                   </div>
@@ -603,41 +790,21 @@ const CustomerDetail = () => {
                                 <div className="col-md-6">
                                   <div className="detail-item d-flex align-items-center mb-3">
                                     <div className="d-flex flex-grow-1">
-                                      <span className="text-muted me-2">
-                                        PA Name:
-                                      </span>
-                                      <span className="fw-semibold">
-                                        {userData?.personalDetails?.paName ||
-                                          "N/A"}
-                                      </span>
-                                    </div>
-                                  </div>
-                                </div>
-                                <div className="col-md-6">
-                                  <div className="detail-item d-flex align-items-center mb-3">
-                                    <div className="d-flex flex-grow-1">
-                                      <span className="text-muted me-2">
-                                        Area:
-                                      </span>
+                                      <span className="text-muted me-2">Area:</span>
                                       <span className="fw-semibold text-break">
-                                        {userData?.personalDetails
-                                          ?.preferredMeetingArea || "N/A"}
+                                        {userData?.personalDetails?.preferredMeetingArea || "N/A"}
                                       </span>
                                     </div>
                                   </div>
                                 </div>
 
                                 {/* Third Row - 2 items in one line */}
-
                                 <div className="col-md-6">
                                   <div className="detail-item d-flex align-items-center mb-3">
                                     <div className="d-flex flex-grow-1">
-                                      <span className="text-muted me-2">
-                                        PA Mobile:
-                                      </span>
+                                      <span className="text-muted me-2">PA Mobile:</span>
                                       <span className="fw-semibold">
-                                        {userData?.personalDetails
-                                          ?.paMobileNo || "N/A"}
+                                        {userData?.personalDetails?.paMobileNo || "N/A"}
                                       </span>
                                     </div>
                                   </div>
@@ -647,12 +814,9 @@ const CustomerDetail = () => {
                                 <div className="col-md-6">
                                   <div className="detail-item d-flex align-items-center mb-3">
                                     <div className="d-flex flex-grow-1">
-                                      <span className="text-muted me-2">
-                                        Meeting Address:
-                                      </span>
+                                      <span className="text-muted me-2">Meeting Address:</span>
                                       <span className="fw-semibold">
-                                        {userData?.personalDetails
-                                          ?.preferredMeetingAddr || "N/A"}
+                                        {userData?.personalDetails?.preferredMeetingAddr || "N/A"}
                                       </span>
                                     </div>
                                   </div>
@@ -660,12 +824,9 @@ const CustomerDetail = () => {
                                 <div className="col-md-6">
                                   <div className="detail-item d-flex align-items-center mb-3">
                                     <div className="d-flex flex-grow-1">
-                                      <span className="text-muted me-2">
-                                        Best Time:
-                                      </span>
+                                      <span className="text-muted me-2">Best Time:</span>
                                       <span className="fw-semibold">
-                                        {userData?.personalDetails?.bestTime ||
-                                          "N/A"}
+                                        {userData?.personalDetails?.bestTime || "N/A"}
                                       </span>
                                     </div>
                                   </div>
@@ -767,10 +928,10 @@ const CustomerDetail = () => {
                                     <strong>Age:</strong>{" "}
                                     {member?.dobActual
                                       ? `${calculateAge(
-                                          member.dobActual
-                                        )} years (${new Date(
-                                          member.dobActual
-                                        ).toLocaleDateString("en-GB")})`
+                                        member.dobActual
+                                      )} years (${new Date(
+                                        member.dobActual
+                                      ).toLocaleDateString("en-GB")})`
                                       : "N/A"}
                                   </p>
 
@@ -887,8 +1048,8 @@ const CustomerDetail = () => {
                                         <div className="text-success fs-5">
                                           {priority.approxAmount
                                             ? formatCurrency(
-                                                priority.approxAmount
-                                              )
+                                              priority.approxAmount
+                                            )
                                             : "Not specified"}
                                         </div>
                                       </div>
@@ -904,17 +1065,17 @@ const CustomerDetail = () => {
                                         <strong>Members:</strong>
                                         <div>
                                           {priority.members &&
-                                          priority.members.length > 0
+                                            priority.members.length > 0
                                             ? priority.members.map(
-                                                (member, memberIndex) => (
-                                                  <span
-                                                    key={memberIndex}
-                                                    className="badge bg-info text-dark me-1 mb-1"
-                                                  >
-                                                    {member}
-                                                  </span>
-                                                )
+                                              (member, memberIndex) => (
+                                                <span
+                                                  key={memberIndex}
+                                                  className="badge bg-info text-dark me-1 mb-1"
+                                                >
+                                                  {member}
+                                                </span>
                                               )
+                                            )
                                             : "Not specified"}
                                         </div>
                                       </div>
@@ -975,8 +1136,173 @@ const CustomerDetail = () => {
                   {/* //proposedPlan */}
                   <TabPanel>
                     <div className="tab-content p-4">
+                      <style jsx>{`
+  .card {
+    transition: all 0.3s ease-in-out;
+    border-radius: 12px !important;
+    border: 1px solid #e9ecef;
+    overflow: hidden;
+  }
+
+  .card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15) !important;
+    border-color: #dee2e6;
+  }
+
+  .card-header {
+    background: linear-gradient(135deg, #4a90e2, #63b3ed);
+    border-bottom: none;
+    padding: 1.5rem;
+  }
+
+  .badge {
+    border-radius: 8px;
+    font-weight: 500;
+  }
+
+  /* Status-based background for cards */
+  .bg-light {
+    background-color: #f8f9fa !important; /* Default */
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    transition: background-color 0.2s ease, transform 0.3s ease;
+  }
+
+  .bg-light:hover {
+    background-color: #e9ecef !important; /* Subtle hover */
+  }
+
+  .bg-status-pending {
+    background-color: #fff3cd !important; /* Light yellow */
+    border-color: #ffeeba;
+  }
+
+  .bg-status-pending:hover {
+    background-color: #ffecb5 !important;
+  }
+
+  .bg-status-approved {
+    background-color: #d4edda !important; /* Light green */
+    border-color: #c3e6cb;
+  }
+
+  .bg-status-approved:hover {
+    background-color: #c8e5d0 !important;
+  }
+
+  .bg-status-rejected {
+    background-color: #f8d7da !important; /* Light red */
+    border-color: #f5c6cb;
+  }
+
+  .bg-status-rejected:hover {
+    background-color: #f4c7c9 !important;
+  }
+
+  .bg-status-default {
+    background-color: #e9ecef !important; /* Light grey */
+    border-color: #dee2e6;
+  }
+
+  .bg-status-default:hover {
+    background-color: #dfe3e7 !important;
+  }
+
+  .status-pending {
+    color: #FFC107; /* Yellow */
+  }
+
+  .status-approved {
+    color: #28A745; /* Green */
+  }
+
+  .status-rejected {
+    color: #DC3545; /* Red */
+  }
+
+  .status-default {
+    color: #6C757D; /* Grey */
+  }
+
+  /* Button Styles */
+  .btn {
+    padding: 0.5rem 1.5rem;
+    border: none;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+  }
+
+  .btn-status-pending {
+    background-color: #FFC107; /* Yellow */
+    color: #212529;
+  }
+
+  .btn-status-pending:hover {
+    background-color: #e0a800;
+  }
+
+  .btn-status-approved {
+    background-color: #28A745; /* Green */
+    color: white;
+  }
+
+  .btn-status-approved:hover {
+    background-color: #218838;
+  }
+
+  .btn-status-rejected {
+    background-color: #DC3545; /* Red */
+    color: white;
+  }
+
+  .btn-status-rejected:hover {
+    background-color: #c82333;
+  }
+
+  .btn-status-default {
+    background-color: #6C757D; /* Grey */
+    color: white;
+  }
+
+  .btn-status-default:hover {
+    background-color: #5a6268;
+  }
+
+  .btn-outline-secondary {
+    border: 1px solid #6c757d;
+    color: #6c757d;
+    background-color: transparent;
+  }
+
+  .btn-outline-secondary:hover {
+    background-color: #6c757d;
+    color: white;
+  }
+
+  .border-hidden {
+    border: none;
+    outline: none;
+    width: 100%;
+    padding: 0.5rem;
+    background: transparent;
+  }
+
+  .rounded-circle {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #e9ecef;
+    border-radius: 50%;
+    font-size: 1rem;
+    color: #495057;
+  }
+`}</style>
+
                       <div className="d-flex justify-content-between align-items-center mb-4">
-                        <h3 className=" fw-bold mb-0">
+                        <h3 className="fw-bold mb-0">
                           <i className="bi bi-graph-up-arrow me-2"></i>
                           Proposed Financial Plans
                         </h3>
@@ -985,151 +1311,149 @@ const CustomerDetail = () => {
                         </span>
                       </div>
 
-                      {userData?.proposedPlan &&
-                      userData?.proposedPlan?.length > 0 ? (
-                        <>
-                          <div className="row">
-                            {userData?.proposedPlan?.map((plan, index) => {
-                              console.log(plan);
-                              return (
-                                <div
-                                  className="col-lg-6 col-xl-4 mb-4"
-                                  key={index}
-                                >
-                                  <div className="card h-100 shadow-sm border-0 position-relative overflow-hidden">
-                                    <div className="card-header bg-gradient-primary text-white border-0 py-3 badge bg-info text-dark">
-                                      <div className="d-flex justify-content-between align-items-center ">
-                                        <h6 className="mb-0 fw-bold">
-                                          <i className="bi bi-file-earmark-text me-2"></i>
-                                          Plan {index + 1}
-                                        </h6>
-                                      </div>
-                                    </div>
-
-                                    <div className="card-body p-4">
-                                      <div className="row g-3">
-                                        <div className="col-12">
-                                          <div className="p-3 bg-light rounded-3">
-                                            <small className="text-muted fw-medium">
-                                              Created On
-                                            </small>
-                                            <div className="fw-bold text-dark">
-                                              {formatDate(
-                                                plan?.createdDate || "N/A"
-                                              )}
-                                            </div>
-                                          </div>
-                                        </div>
-
-                                        <div className="col-12">
-                                          <div className="p-3 bg-light rounded-3">
-                                            <small className="text-muted fw-medium">
-                                              Member Name
-                                            </small>
-                                            <div className="fw-bold text-dark">
-                                              {plan?.memberName || "N/A"}
-                                            </div>
-                                          </div>
-                                        </div>
-
-                                        <div className="col-12">
-                                          <div className="p-3 bg-light rounded-3">
-                                            <small className="text-muted fw-medium">
-                                              Financial Product
-                                            </small>
-                                            <div className="fw-bold text-dark">
-                                              {plan?.financialProduct || "N/A"}
-                                            </div>
-                                          </div>
-                                        </div>
-
-                                        <div className="col-12">
-                                          <div className="p-3 bg-light rounded-3">
-                                            <small className="text-muted fw-medium">
-                                              Plan Name
-                                            </small>
-                                            <div className="fw-bold text-dark">
-                                              {plan?.planName || "N/A"}
-                                            </div>
-                                          </div>
-                                        </div>
-
-                                        {plan._id === showEditStatus.id ?
-
-                                         (
-                                          <div className="col-12">
-                                            <div className="p-3 bg-light rounded-3">
-                                              <select
-                                                name="select"
-                                                value={plans.status}
-                                                onChange={(e) =>
-                                                  handleChange(
-                                                    plan?._id,
-                                                    e.target.value
-                                                  )
-                                                }
-                                                className="border-hidden"
-                                              >
-                                                {options.map((opt) => (
-                                                  <option key={opt} value={opt}>
-                                                    {opt}
-                                                  </option>
-                                                ))}
-                                              </select>
-                                            </div>
-
-                                            <button
-                                              type="button"
-                                              onClick={() => handleSubmit()}
-                                              className="btn btn-primary mt-2"
-                                            >
-                                              Save
-                                            </button>
-
-                                            <button
-                                              type="button"
-                                              onClick={() =>
-                                                setShowEditStatus({id:null})
-                                              }
-                                              className="btn btn-primary mt-2"
-                                            >
-                                              Cancel
-                                            </button>
-                                          </div>
-                                        )
-                                        
-                                        : (
-                                          <div className="col-12">
-                                            <div className="p-3 bg-light rounded-3">
-                                              <small className="text-muted fw-medium">
-                                                Status
-                                              </small>
-                                              <div className="fw-bold text-dark">
-                                                {plan?.status || "N/A"}
-                                              </div>
-                                              <button
-                                                type="button"
-                                                onClick={() =>
-                                                  setShowEditStatus({id:plan._id})
-                                                }
-                                                className="bg-red mt-2 border-none rounded-lg"
-                                              >
-                                                {/* <Pencil /> */}
-                                                Edit
-                                              </button>
-                                            </div>
-                                          </div>
-                                        ) 
-                                        }
-                                      </div>
-                                    </div>
+                      {userData?.proposedPlan && userData?.proposedPlan?.length > 0 ? (
+                        <div className="row">
+                          {userData?.proposedPlan?.map((plan, index) => (
+                            <div className="col-lg-6 col-xl-4 mb-4" key={index}>
+                              <div className="card h-100 shadow-sm border-0 position-relative overflow-hidden">
+                                <div className="card-header">
+                                  <div className="d-flex justify-content-between align-items-center">
+                                    <h6 className="mb-0 fw-bold text-white">
+                                      <i className="bi bi-file-earmark-text me-2"></i>
+                                      Plan {index + 1}
+                                    </h6>
                                   </div>
                                 </div>
-                              );
-                            })
-                            }
-                          </div>
-                        </>
+
+                                <div className="card-body p-4">
+                                  <div className="row g-3">
+                                    <div className="col-12">
+                                      <div
+                                        className={`p-3 bg-light rounded-3 
+                      
+                        }`}
+                                      >
+                                        <small className="text-muted fw-medium">Created On</small>
+                                        <div className="fw-bold text-dark">
+                                          {formatDate(plan?.createdDate || "N/A")}
+                                        </div>
+                                      </div>
+                                    </div>
+
+                                    <div className="col-12">
+                                      <div
+                                        className={`p-3 bg-light rounded-3 
+                        }`}
+                                      >
+                                        <small className="text-muted fw-medium">Member Name</small>
+                                        <div className="fw-bold text-dark">
+                                          {plan?.memberName || "N/A"}
+                                        </div>
+                                      </div>
+                                    </div>
+
+                                    <div className="col-12">
+                                      <div
+                                        className={`p-3 bg-light rounded-3 
+                      
+                        }`}
+                                      >
+                                        <small className="text-muted fw-medium">
+                                          Financial Product
+                                        </small>
+                                        <div className="fw-bold text-dark">
+                                          {plan?.financialProduct || "N/A"}
+                                        </div>
+                                      </div>
+                                    </div>
+
+                                    <div className="col-12">
+                                      <div
+                                        className={`p-3 bg-light rounded-3 
+                        }`}
+                                      >
+                                        <small className="text-muted fw-medium">Plan Name</small>
+                                        <div className="fw-bold text-dark">
+                                          {plan?.planName || "N/A"}
+                                        </div>
+                                      </div>
+                                    </div>
+
+                                    {plan._id === showEditStatus.id ? (
+                                      <div className="col-12">
+                                        <div
+                                          className={`p-3 bg-light rounded-3 
+                          }`}
+                                        >
+                                          <select
+                                            name="select"
+                                            value={plans.status}
+                                            onChange={(e) => handleChange(plan?._id, e.target.value)}
+                                            className="form-select border-0 bg-transparent"
+                                          >
+                                            {options.map((opt) => (
+                                              <option key={opt} value={opt}>
+                                                {opt}
+                                              </option>
+                                            ))}
+                                          </select>
+                                        </div>
+
+                                        <button
+                                          type="button"
+                                          onClick={() => handleSubmit()}
+
+                                        >
+                                          Save
+                                        </button>
+
+                                        <button
+                                          type="button"
+                                          onClick={() => setShowEditStatus({ id: null })}
+                                          className="btn btn-outline-secondary mt-2"
+                                        >
+                                          Cancel
+                                        </button>
+                                      </div>
+                                    ) : (
+                                      <div className="col-12">
+                                        <div
+                                          className={`p-3 bg-light rounded-3 ${plan?.status === "Pending"
+                                            ? "bg-status-pending"
+                                            : plan?.status === "Accepted"
+                                              ? "bg-status-approved"
+                                              : plan?.status === "proposed"
+                                                ? "bg-status-rejected"
+                                                : "bg-status-default"
+                                            }`}
+                                        >
+                                          <small className="text-muted fw-medium">Status</small>
+                                          <div className="fw-bold text-dark">
+                                            {plan?.status || "N/A"}
+                                          </div>
+                                          <button
+                                            type="button"
+                                            onClick={() => setShowEditStatus({ id: plan._id })}
+                                            className={`btn mt-2 ${plan?.status === "Pending"
+                                              ? "btn-status-pending"
+                                              : plan?.status === "Accepted"
+                                                ? "btn-status-approved"
+                                                : plan?.status === "proposed"
+                                                  ? "btn-status-rejected"
+                                                  : "btn-status-default"
+                                              }`}
+                                          >
+                                            Edit
+                                          </button>
+                                        </div>
+                                      </div>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
                       ) : (
                         <div className="text-center py-5">
                           <div className="mb-4">
@@ -1144,42 +1468,22 @@ const CustomerDetail = () => {
                               No Plans Available
                             </h5>
                             <p className="mb-0">
-                              No Proposed Financial Plans have been added yet.
-                              Create your first plan to get started!
+                              No Proposed Financial Plans have been added yet. Create your first
+                              plan to get started!
                             </p>
                           </div>
                           <button className="btn btn-primary mt-3">
                             <i className="bi bi-plus-circle me-2"></i>
+                            <Link to={`/client/proposed}`}>
                             Add New Plan
+                            </Link> 
                           </button>
                         </div>
                       )}
                     </div>
 
-                    <style jsx>{`
-                      .card {
-                        transition: all 0.3s ease;
-                        border-radius: 12px !important;
-                      }
 
-                      .card:hover {
-                        transform: translateY(-5px);
-                        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1) !important;
-                      }
 
-                      .rounded-circle {
-                        width: 40px;
-                        height: 40px;
-                        display: flex;
-                        align-items: center;
-                        justify-content: center;
-                      }
-
-                      .bg-light {
-                        background-color: #f8f9fa !important;
-                        border: 1px solid #e9ecef;
-                      }
-                    `}</style>
                   </TabPanel>
 
                   {/* // kyc tab */}
@@ -1226,6 +1530,7 @@ const CustomerDetail = () => {
                               <th>Start Date</th>
                               <th>Maturity Date</th>
                               <th>Mode</th>
+                              <th>Submission Date</th>
                             </tr>
                           )}
 
@@ -1239,6 +1544,7 @@ const CustomerDetail = () => {
                               <th>Start Date</th>
                               <th>Maturity Date</th>
                               <th>Submission Date</th>
+
                             </tr>
                           )}
 
@@ -1253,6 +1559,7 @@ const CustomerDetail = () => {
                               <th>Term</th>
                               <th>Start Date</th>
                               <th>Maturity Date</th>
+                              <th>Submission Date</th>
                             </tr>
                           )}
                         </thead>
@@ -1280,6 +1587,8 @@ const CustomerDetail = () => {
                                   <td>{formatDate(item.startDate)}</td>
                                   <td>{formatDate(item.maturityDate)}</td>
                                   <td>{item.mode || "N/A"}</td>
+                                  <td>{formatDate(item.submissionDate)}</td>
+
                                 </tr>
                               )
                             )}
@@ -1325,6 +1634,7 @@ const CustomerDetail = () => {
                                   <td>{item.term || "N/A"}</td>
                                   <td>{formatDate(item.startDate)}</td>
                                   <td>{formatDate(item.maturityDate)}</td>
+                                  <td>{formatDate(item.submissionDate)}</td>
                                 </tr>
                               )
                             )}

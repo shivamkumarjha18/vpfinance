@@ -34,7 +34,7 @@ import CareerEnquiry from "../Components/Employee/OfficeAdmin/CareerEnquiry";
 import ResumesShortlist from "../Components/Employee/OfficeAdmin/ResumesShortlist";
 import SelectedInterviewTable from "../Components/Employee/OfficeAdmin/SelectedInterviewTable";
 import JoiningData from "../Components/Employee/OfficeAdmin/JoiningData";
-
+import Kycdocument from "../Components/Masters/kycdocument/Kycdocument";
 // Office Components
 import FinancialProduct from "../Components/Offices/Financlal/FinancialProduct";
 import CompanyTabs from "../Components/Offices/Financlal/CompanyTabs";
@@ -55,6 +55,7 @@ const AppRoutes = () => {
         <Route path="/sub-area" element={<SubArea />} />
         <Route path="/city" element={<City />} />
         <Route path="/composite" element={<Composite />} />
+          <Route path="/kycdocument" element={<Kycdocument/>} />
         <Route path="/lead-type" element={<LeadType />} />
         <Route path="/occupation-type" element={<OccupationType />} />
         <Route path="/lead-occupation" element={<LeadOccupation />} />
@@ -64,6 +65,7 @@ const AppRoutes = () => {
 
         {/* Customer */}
         <Route path="/client" element={<ClientLeadTabs />} />
+        <Route path="/client/:tabs" element={<ClientLeadTabs />} />
         <Route path="/client/add" element={<ClientFirstFrom/>} />
         <Route path="/client/edit/:id" element={<ClientFirstFrom/>} />
         <Route path="/client/detail/:id" element={<CustomerDetail />} />
