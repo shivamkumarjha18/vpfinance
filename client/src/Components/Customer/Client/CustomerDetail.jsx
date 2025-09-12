@@ -74,25 +74,32 @@ const CustomerDetail = () => {
   const dispatch = useDispatch();
   const options = ["Pending", "Proposed", "Accepted"];
 
-  useEffect(() => {
-    console.log("Plan updated:", plans);
-  }, [plans]);
+  // useEffect(() => {
+  //   console.log("Plan updated:", plans);
+  // }, [plans]);
 
-  const handleChange = (id, value) => {
-    console.log(id, value);
+  // const  handleChange = async(id, value) => {
+  //   console.log(id, value);
 
-    setPlan((prev) => ({ ...prev, status: value, selected: id }));
-  };
+  //   setPlan((prev) => ({ ...prev, status: value, selected: id }));
 
-  const handleSubmit = () => {
-    console.log(plans);
-    dispatch(updateProposedStatus({ id, plans }))
+  //   // await handleSubmit()
+  // };
+
+  const handleSubmit = (ids, value) => {
+    const planss = {
+      status: value,
+      selected: ids
+    }
+    console.log(planss);
+    dispatch(updateProposedStatus({ id, planss }))
       .unwrap()
       .then((res) => {
         console.log(res);
         toast.success("Client status updated successfully");
         setShowEditStatus({ id: null });
         // dispatch(getAllClients());
+        setPlan((prev) => ({ ...prev, status: value, selected: ids }))
         init();
 
       })
@@ -330,17 +337,56 @@ const CustomerDetail = () => {
 
             <div className="profile-card">
 
+
+
+
               {(userData?.personalDetails?.profilepic && editImage) ? (
                 <>
+
+                  <div className="profile-avatar-container" style={{ position: "relative", textAlign: "center" }}>
+    <img
+      src={
+        userData?.personalDetails?.profilepic
+          ? `http://localhost:8080${userData.personalDetails.profilepic}`
+          : "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQf1fiSQO7JfDw0uv1Ae_Ye-Bo9nhGNg27dwg&s"
+      }
+      alt="Profile"
+      style={{ width: "150px", height: "150px", borderRadius: "50%" }}
+    />
+    <button
+      className="add-photo-btn"
+      style={{
+        position: "absolute",
+        bottom: "10px",
+        left: "50%",
+        transform: "translateX(-50%)",
+        width: "40px",
+        height: "40px",
+        borderRadius: "50%",
+        backgroundColor: "#1877f2",
+        color: "white",
+        border: "none",
+        fontSize: "20px",
+        cursor: "pointer",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+      onClick={() => document.getElementById("profile-upload").click()}
+    >
+      +
+    </button>
+    <input
+      type="file"
+      id="profile-upload"
+      style={{ display: "none" }}
+      accept="image/*"
+      onChange={(e) => handleProfileUpload(e)}
+    />
+  </div>
+
+
                 
-                <div>
-                  <img
-                    src={`http://localhost:8080${userData.personalDetails.profilepic}`}
-                    alt="Profile"
-                    style={{ width: "150px", height: "150px", borderRadius: "50%" }}
-                  />
-                </div>
-                <button onClick={()=>setEditImage(false)}>edit image</button>
                 </>
 
               ) : (
@@ -360,7 +406,7 @@ const CustomerDetail = () => {
                     </div>
                   )}
                   <button onClick={() => { fillimage(userData?._id, userData?.personalDetails?._id, file) }}>save image</button>
-                  <button onClick={() => { setEditImage(true)}}>cancel</button>
+                  <button onClick={() => { setEditImage(true) }}>cancel</button>
                 </div>
               )
               }
@@ -576,7 +622,8 @@ const CustomerDetail = () => {
                   </div>
                   <div>
                     <h3>{userData?.personalDetails?.leadSource || "N/A"}</h3>
-                    <p>{userData?.personalDetails?.leadPerson || "N/A"}</p>
+                    <p>{userData?.personalDetails?.leadName
+                      || "N/A"}</p>
                   </div>
                 </div>
               </div>
@@ -1328,11 +1375,7 @@ const CustomerDetail = () => {
                                 <div className="card-body p-4">
                                   <div className="row g-3">
                                     <div className="col-12">
-                                      <div
-                                        className={`p-3 bg-light rounded-3 
-                      
-                        }`}
-                                      >
+                                      <div className={`p-3 bg-light rounded-3`}>
                                         <small className="text-muted fw-medium">Created On</small>
                                         <div className="fw-bold text-dark">
                                           {formatDate(plan?.createdDate || "N/A")}
@@ -1341,10 +1384,7 @@ const CustomerDetail = () => {
                                     </div>
 
                                     <div className="col-12">
-                                      <div
-                                        className={`p-3 bg-light rounded-3 
-                        }`}
-                                      >
+                                      <div className={`p-3 bg-light rounded-3`}>
                                         <small className="text-muted fw-medium">Member Name</small>
                                         <div className="fw-bold text-dark">
                                           {plan?.memberName || "N/A"}
@@ -1353,14 +1393,8 @@ const CustomerDetail = () => {
                                     </div>
 
                                     <div className="col-12">
-                                      <div
-                                        className={`p-3 bg-light rounded-3 
-                      
-                        }`}
-                                      >
-                                        <small className="text-muted fw-medium">
-                                          Financial Product
-                                        </small>
+                                      <div className={`p-3 bg-light rounded-3`}>
+                                        <small className="text-muted fw-medium">Financial Product</small>
                                         <div className="fw-bold text-dark">
                                           {plan?.financialProduct || "N/A"}
                                         </div>
@@ -1368,10 +1402,7 @@ const CustomerDetail = () => {
                                     </div>
 
                                     <div className="col-12">
-                                      <div
-                                        className={`p-3 bg-light rounded-3 
-                        }`}
-                                      >
+                                      <div className={`p-3 bg-light rounded-3`}>
                                         <small className="text-muted fw-medium">Plan Name</small>
                                         <div className="fw-bold text-dark">
                                           {plan?.planName || "N/A"}
@@ -1379,75 +1410,55 @@ const CustomerDetail = () => {
                                       </div>
                                     </div>
 
-                                    {plan._id === showEditStatus.id ? (
-                                      <div className="col-12">
-                                        <div
-                                          className={`p-3 bg-light rounded-3 
-                          }`}
-                                        >
-                                          <select
-                                            name="select"
-                                            value={plans.status}
-                                            onChange={(e) => handleChange(plan?._id, e.target.value)}
-                                            className="form-select border-0 bg-transparent"
-                                          >
-                                            {options.map((opt) => (
-                                              <option key={opt} value={opt}>
-                                                {opt}
-                                              </option>
-                                            ))}
-                                          </select>
+                                    <div className="col-12">
+                                      <div
+                                        className={`p-3 bg-light rounded-3 ${plan?.status === "Pending"
+                                          ? "bg-status-pending"
+                                          : plan?.status === "Accepted"
+                                            ? "bg-status-approved"
+                                            : plan?.status === "proposed"
+                                              ? "bg-status-rejected"
+                                              : "bg-status-default"
+                                          }`}
+                                      >
+                                        <small className="text-muted fw-medium">Status</small>
+                                        <div className="fw-bold text-dark">
+                                          {plan?.status || "N/A"}
                                         </div>
-
                                         <button
                                           type="button"
-                                          onClick={() => handleSubmit()}
-
-                                        >
-                                          Save
-                                        </button>
-
-                                        <button
-                                          type="button"
-                                          onClick={() => setShowEditStatus({ id: null })}
-                                          className="btn btn-outline-secondary mt-2"
-                                        >
-                                          Cancel
-                                        </button>
-                                      </div>
-                                    ) : (
-                                      <div className="col-12">
-                                        <div
-                                          className={`p-3 bg-light rounded-3 ${plan?.status === "Pending"
-                                            ? "bg-status-pending"
+                                          onClick={() => setShowEditStatus({ id: plan._id })}
+                                          className={`btn mt-2 ${plan?.status === "Pending"
+                                            ? "btn-status-pending"
                                             : plan?.status === "Accepted"
-                                              ? "bg-status-approved"
+                                              ? "btn-status-approved"
                                               : plan?.status === "proposed"
-                                                ? "bg-status-rejected"
-                                                : "bg-status-default"
+                                                ? "btn-status-rejected"
+                                                : "btn-status-default"
                                             }`}
                                         >
-                                          <small className="text-muted fw-medium">Status</small>
-                                          <div className="fw-bold text-dark">
-                                            {plan?.status || "N/A"}
+                                          Change Status
+                                        </button>
+                                        {plan._id === showEditStatus.id && (
+                                          <div className="mt-2">
+                                            <select
+                                              name="select"
+                                              value={plans?.status}
+                                              onChange={(e) => { handleSubmit(plan?._id, e.target.value) }}
+                                              // onBlur={() => handleSubmit()}
+                                              className="form-select border-0 bg-transparent"
+                                            >
+                                              {/* <options>select status</options>     */}
+                                              {options.map((opt) => (
+                                                <option key={opt} value={opt} >
+                                                  {opt}
+                                                </option>
+                                              ))}
+                                            </select>
                                           </div>
-                                          <button
-                                            type="button"
-                                            onClick={() => setShowEditStatus({ id: plan._id })}
-                                            className={`btn mt-2 ${plan?.status === "Pending"
-                                              ? "btn-status-pending"
-                                              : plan?.status === "Accepted"
-                                                ? "btn-status-approved"
-                                                : plan?.status === "proposed"
-                                                  ? "btn-status-rejected"
-                                                  : "btn-status-default"
-                                              }`}
-                                          >
-                                            Edit
-                                          </button>
-                                        </div>
+                                        )}
                                       </div>
-                                    )}
+                                    </div>
                                   </div>
                                 </div>
                               </div>
@@ -1475,8 +1486,8 @@ const CustomerDetail = () => {
                           <button className="btn btn-primary mt-3">
                             <i className="bi bi-plus-circle me-2"></i>
                             <Link to={`/client/proposed}`}>
-                            Add New Plan
-                            </Link> 
+                              Add New Plan
+                            </Link>
                           </button>
                         </div>
                       )}

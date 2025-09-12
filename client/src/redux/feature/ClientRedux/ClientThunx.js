@@ -104,11 +104,11 @@ export const addProposedFinancialPlan = createAsyncThunk(
 // update Proposed status
 export const updateProposedStatus = createAsyncThunk(
   'client/updateProposedStatus',
-  async ({ id, plans }, { rejectWithValue }) => {
-    console.log(id,plans);
+  async ({ id, planss }, { rejectWithValue }) => {
+    console.log(id,planss);
     
     try {
-      const response = await axios.put(`/api/client/add/updateproposedplan/${id}`, plans, {
+      const response = await axios.put(`/api/client/add/updateproposedplan/${id}`, planss, {
         headers: {
           'Content-Type': 'application/json',
         },
