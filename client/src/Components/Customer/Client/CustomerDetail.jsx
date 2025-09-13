@@ -417,10 +417,10 @@ const CustomerDetail = () => {
                 </h2>
                 <div className="profile-meta">
                   <span className="badge text-bg-danger">
-                    {userData?.client?.personalDetails?.groupCode || "N/A"}
+                    {userData?.personalDetails?.groupCode || "N/A"}
                   </span>
                   <span className="badge secondary">
-                    {userData.grade || "N/A"}
+                    {userData?.personalDetails?.grade || "N/A"}
                   </span>
                 </div>
                 <div className="detail-item">
@@ -437,13 +437,29 @@ const CustomerDetail = () => {
                   <div className="detail-item">
                     <FiUser className="detail-icon" />
                     <div>
-                      <p className="detail-label">Occupation</p>
+                      <p className="detail-label">Lead Occupation</p>
                       <p className="detail-value ">
-                        {userData?.personalDetails?.organisation || "N/A"}
+                        {userData?.personalDetails?.leadOccupation
+ || "N/A"}
                       </p>
                     </div>
+                         
+                  
                     {console.log("occupation", userData)}
-                  </div>
+                  </div> 
+                          <div className="detail-item">
+                    <FiUser className="detail-icon" />
+                    <div>
+                      <p className="detail-label">Lead Occupation Type</p>
+                      <p className="detail-value ">
+                        {userData?.personalDetails?.leadOccupationType
+ || "N/A"}
+                      </p>
+                    </div>
+                         
+                  
+                    {console.log("occupation", userData)}
+                  </div> 
                   <div className="detail-item">
                     <FiPhone className="detail-icon" />
                     <div>
@@ -470,7 +486,22 @@ const CustomerDetail = () => {
                         {userData?.status || "N/A"}
                       </p>
                     </div>
+                    </div>
+                     <div className="detail-item">
+                    <FiMail className="detail-icon" />
+                    <div>
+                      <p className="detail-label">Family Income</p>
+
+                      <p className="detail-value">
+                        {userData?.familyMembers?.reduce(
+                          (sum, member) =>
+                            sum + Number(member.annualIncome || 0),
+                          0
+                        ) || "N/A"}
+                      </p>
+                    </div>
                   </div>
+                  
 
                   <div className="mt-4">
                     {/* Bootstrap Modal */}
@@ -807,6 +838,12 @@ const CustomerDetail = () => {
                                 <div className="col-md-6">
                                   <div className="detail-item d-flex align-items-center mb-3">
                                     <div className="whatsapp-mobile">
+                                       <div className="d-flex align-items-center">
+                                        <span className="text-muted me-2 ms-1">📱 Mobile no:</span>
+                                        <span className="fw-semibold">
+                                          {userData?.personalDetails?.mobileNo || "N/A"}
+                                        </span>
+                                      </div>
                                       <div className="d-flex align-items-center">
                                         <span className="text-muted me-2 mb-2 d-flex align-items-center">
                                           🟢 WhatsApp:
@@ -815,12 +852,7 @@ const CustomerDetail = () => {
                                           {userData?.personalDetails?.whatsappNo || "N/A"}
                                         </span>
                                       </div>
-                                      <div className="d-flex align-items-center">
-                                        <span className="text-muted me-2 ms-1">📱 Mobile no:</span>
-                                        <span className="fw-semibold">
-                                          {userData?.personalDetails?.mobileNo || "N/A"}
-                                        </span>
-                                      </div>
+                                     
                                     </div>
                                   </div>
                                 </div>
@@ -944,16 +976,14 @@ const CustomerDetail = () => {
 
                   {/* fmily members tab */}
                   <TabPanel>
-                    <div className="tab-content">
+<div>
+ 
+</div>
+                   <div className="tab-content">
                       {userData?.familyMembers?.length > 0 ? (
                         <div className="family-grid">
                           <h3>Family Members</h3>
-                          {userData?.familyMembers
-                            ?.filter(
-                              (member) =>
-                                member?.relation?.toLowerCase() !== "self"
-                            )
-                            .map((member, index) => (
+                          {userData?.familyMembers?.map((member, index) => (
                               <div
                                 className="family-card"
                                 key={`member-${index}`}
@@ -975,10 +1005,10 @@ const CustomerDetail = () => {
                                     <strong>Age:</strong>{" "}
                                     {member?.dobActual
                                       ? `${calculateAge(
-                                        member.dobActual
-                                      )} years (${new Date(
-                                        member.dobActual
-                                      ).toLocaleDateString("en-GB")})`
+                                          member.dobActual
+                                        )} years (${new Date(
+                                          member.dobActual
+                                        ).toLocaleDateString("en-GB")})`
                                       : "N/A"}
                                   </p>
 

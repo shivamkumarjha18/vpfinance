@@ -23,37 +23,173 @@ export const createClient = createAsyncThunk(
 
 
 // 2. Add Family Members
+// export const addFamilyMember = createAsyncThunk(
+//   'client/addFamilyMember',
+//   async ({ clientId, membersArray }, { rejectWithValue }) => {
+//     try {
+//       const response = await axios.put(`/api/client/add/family/${clientId}`, membersArray);
+//       console.log("Add family members successfully", response?.data?.clientId)
+//       return response?.data?.clientId;
+//     } catch (error) {
+//       return rejectWithValue(
+//         error?.response?.data?.error || "An error occurred while adding family members."
+//       );
+//     }
+//   }
+// );
+
 export const addFamilyMember = createAsyncThunk(
   'client/addFamilyMember',
   async ({ clientId, membersArray }, { rejectWithValue }) => {
     try {
-      const response = await axios.put(`/api/client/add/family/${clientId}`, membersArray);
-      console.log("Add family members successfully", response?.data?.clientId)
-      return response?.data?.clientId;
+      const response = await axios.post(`/api/client/add/family/${clientId}`, membersArray);
+      console.log("Add family members successfully", response?.data);
+      return response?.data; // Return full response (clientId, familyMembers)
     } catch (error) {
       return rejectWithValue(
-        error?.response?.data?.error || "An error occurred while adding family members."
+        error?.response?.data?.message || "An error occurred while adding family members."
+      );
+    }
+  }
+);
+
+// export const updateFamilyMember = createAsyncThunk(
+//   'client/addFamilyMember',
+//   async ({ clientId, membersArray }, { rejectWithValue }) => {
+//     try {
+//       const response = await axios.put(`/api/client/update/family/${clientId}`, membersArray);
+//       console.log("Add family members successfully", response?.data?.clientId)
+//       return response?.data?.clientId;
+//     } catch (error) {
+//       return rejectWithValue(
+//         error?.response?.data?.error || "An error occurred while adding family members."
+//       );
+//     }
+//   }
+// );
+
+export const updateFamilyMember = createAsyncThunk(
+  'client/updateFamilyMember', // Corrected action type
+  async ({ clientId, membersArray }, { rejectWithValue }) => {
+    try {
+      const response = await axios.put(`/api/client/update/family/${clientId}`, membersArray);
+      console.log("Update family members successfully", response?.data);
+      return response?.data; // Return full response (clientId, familyMembers)
+    } catch (error) {
+      return rejectWithValue(
+        error?.response?.data?.error 
       );
     }
   }
 );
 
 
-
-
 // 3. Add Financial Information
-export const addFinancialInfo = createAsyncThunk(
-  'client/addFinancialInfo',
-  async ({ clientId, financialData }, { rejectWithValue }) => {
-    console.log(clientId,financialData);
+// export const addFinancialInfo = createAsyncThunk(
+//   'client/addFinancialInfo',
+//   async ({ clientId, financialData }, { rejectWithValue }) => {
+//     console.log(clientId,financialData);
     
+//     try {
+//       const response = await axios.put(`/api/client/add/financialinfo/${clientId}`, financialData);
+//       console.log("Add financial info successfully", response?.data?.clientId)
+//       return response?.data?.clientId;
+//     } catch (error) {
+//       return rejectWithValue(
+//         error?.response?.data?.error || "An error occurred while adding financial info."
+//       );
+//     }
+//   }
+// );
+
+
+export const addFinancialInfo = createAsyncThunk(
+  "client/addFinancialInfo",
+  async ({ clientId, financialData, files }, { rejectWithValue }) => {
+    console.log("Sending addFinancialInfo request:", { clientId, financialData, files });
+
     try {
-      const response = await axios.put(`/api/client/add/financialinfo/${clientId}`, financialData);
-      console.log("Add financial info successfully", response?.data?.clientId)
-      return response?.data?.clientId;
+      const formData = new FormData();
+      formData.append("insurance", JSON.stringify(financialData.insurance || []));
+      formData.append("investments", JSON.stringify(financialData.investments || []));
+      formData.append("loans", JSON.stringify(financialData.loans || []));
+
+      if (files?.insuranceDocuments) {
+        files.insuranceDocuments.forEach((file) =>
+          formData.append("insuranceDocuments", file)
+        );
+      }
+      if (files?.investmentDocuments) {
+        files.investmentDocuments.forEach((file) =>
+          formData.append("investmentDocuments", file)
+        );
+      }
+      if (files?.loanDocuments) {
+        files.loanDocuments.forEach((file) =>
+          formData.append("loanDocuments", file)
+        );
+      }
+
+      const response = await axios.post(
+        `/api/client/add/financial/${clientId}`,
+        formData,
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+        }
+      );
+
+      console.log("Add financial info successfully", response?.data?.clientId);
+      return response?.data;
     } catch (error) {
+      console.error("addFinancialInfo error:", error?.response?.data || error.message);
       return rejectWithValue(
         error?.response?.data?.error || "An error occurred while adding financial info."
+      );
+    }
+  }
+);
+
+export const updateFinancialInfo = createAsyncThunk(
+  "client/updateFinancialInfo",
+  async ({ clientId, financialData, files }, { rejectWithValue }) => {
+    console.log("Sending updateFinancialInfo request:", { clientId, financialData, files });
+
+    try {
+      const formData = new FormData();
+      formData.append("insurance", JSON.stringify(financialData.insurance || []));
+      formData.append("investments", JSON.stringify(financialData.investments || []));
+      formData.append("loans", JSON.stringify(financialData.loans || []));
+
+      if (files?.insuranceDocuments) {
+        files.insuranceDocuments.forEach((file) =>
+          formData.append("insuranceDocuments", file)
+        );
+      }
+      if (files?.investmentDocuments) {
+        files.investmentDocuments.forEach((file) =>
+          formData.append("investmentDocuments", file)
+        );
+      }
+      if (files?.loanDocuments) {
+        files.loanDocuments.forEach((file) =>
+          formData.append("loanDocuments", file)
+        );
+      }
+
+      const response = await axios.put(
+        `/api/client/update/financial/${clientId}`,
+        formData,
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+        }
+      );
+
+      console.log("Update financial info successfully", response?.data?.clientId);
+      return response?.data;
+    } catch (error) {
+      console.error("updateFinancialInfo error:", error?.response?.data || error.message);
+      return rejectWithValue(
+        error?.response?.data?.error || "An error occurred while updating financial info."
       );
     }
   }

@@ -1,658 +1,90 @@
-
-// import React, { useState, useEffect } from "react";
-// import { useDispatch } from "react-redux";
-// import { Form, Row, Col, Button } from "react-bootstrap";
-// import { addFamilyMember } from "../../../redux/feature/ClientRedux/ClientThunx";
-// import { toast } from "react-toastify";
-
-// const FamilyMembersForm = ({ clientId, clientData, onClientCreated }) => {
-//   const dispatch = useDispatch();
-//   const [familyMembers, setFamilyMembers] = useState([]);
-
-//   useEffect(() => {
-//     // If editing, load existing members from clientData
-//     if (clientData && clientData.familyMembers) {
-//       setFamilyMembers(clientData.familyMembers);
-//     }
-//     // Optionally: if clientId exists but no clientData, fetch members from API
-//     else if (clientId) {
-//       // dispatch(fetchFamilyMembers(clientId));
-//     }
-//   }, [clientData, clientId]);
-
-//   const handleAddMember = () => {
-//     setFamilyMembers((prev) => [
-//       ...prev,
-//       {
-//         title: "",
-//         name: "",
-//         relation: "",
-//         dobActual: "",
-//         dobRecord: "",
-//         marriageDate: "",
-//         occupation: "",
-//         annualIncome: "",
-//         contact:"",
-//         includeHealth: false,
-//         healthHistory: {
-//           submissionDate: "",
-//           diseaseName: "",
-//           since: "",
-//           height: "",
-//           weight: "",
-//           remark: "",
-//         },
-//       },
-//     ]);
-//   };
-
-//   const handleRemoveMember = (index) => {
-//     setFamilyMembers((prev) => prev.filter((_, i) => i !== index));
-//   };
-
-//   const handleMemberChange = (e, index) => {
-//     const { name, value, type, checked } = e.target;
-//     const keys = name.split(".");
-
-//     setFamilyMembers((prev) => {
-//       const members = [...prev];
-//       if (keys.length === 1) {
-//         members[index][keys[0]] = type === "checkbox" ? checked : value;
-//       } else if (keys.length === 2) {
-//         members[index][keys[0]][keys[1]] = value;
-//       }
-//       return members;
-//     });
-//   };
-
-//   const handleSubmit = async (e) => {
-//     e.preventDefault();
-//     console.log(familyMembers);
-
-//     // Choose ID: either from clientData (edit) or clientId (new)
-//     const idToUse = clientData?._id || clientId;
-//     if (!idToUse) {
-//       toast.error("No client ID found!");
-//       return;
-//     }
-
-    
-
-//     const result = await dispatch(addFamilyMember({ clientId: idToUse, membersArray: familyMembers }));
-//     if (result) {
-//       setFamilyMembers([]);
-//       toast.info("Family Members Added Successfully...");
-//       const returnedId = result?.payload;
-//       console.log("Client ID in family details:", returnedId);
-//       if (onClientCreated && returnedId) onClientCreated(returnedId);
-//     }
-//   };
-
-//   return (
-//     <Form onSubmit={handleSubmit}>
-//       {familyMembers.map((member, index) => (
-//         <div key={index} className="border rounded p-3 mb-3">
-//           <Row className="mb-2">
-//             <Col md={2}>
-//               <Form.Group controlId={`title-${index}`}>
-//                 <Form.Label>Mr/Mrs</Form.Label>
-//                 <Form.Select
-//                   name="title"
-//                   value={member.title}
-//                   onChange={(e) => handleMemberChange(e, index)}
-//                 >
-//                   <option value="">Select</option>
-//                   <option>Mr.</option>
-//                   <option>Mrs.</option>
-//                 </Form.Select>
-//               </Form.Group>
-//             </Col>
-//             <Col md={4}>
-//               <Form.Group controlId={`name-${index}`}>
-//                 <Form.Label>Name</Form.Label>
-//                 <Form.Control
-//                   name="name"
-//                   value={member.name}
-//                   onChange={(e) => handleMemberChange(e, index)}
-//                 />
-//               </Form.Group>
-//             </Col>
-//             <Col md={3}>
-//               <Form.Group controlId={`relation-${index}`}>
-//                 <Form.Label>Relation</Form.Label>
-//                 <Form.Select
-//                   name="relation"
-//                   value={member.relation}
-//                   onChange={(e) => handleMemberChange(e, index)}
-//                 >
-//                   <option value="">Select Relation</option>
-//                   <option>self</option>
-//                   <option>Wife</option>
-//                   <option>Husband</option>
-//                   <option>Son</option>
-//                   <option>Daughter</option>
-//                   <option>Mother</option>
-//                   <option>Father</option>
-//                   <option>Brother</option>
-//                   <option>Sister</option>
-//                   <option>Brother-in-law</option>
-//                   <option>Sister-in-law</option>
-//                   <option>Other</option>
-//                 </Form.Select>
-//               </Form.Group>
-//             </Col>
-//             <Col md={3}>
-//               <Form.Group controlId={`annualIncome-${index}`}>
-//                 <Form.Label>Annual Income</Form.Label>
-//                 <Form.Control
-//                   name="annualIncome"
-//                   value={member.annualIncome}
-//                   onChange={(e) => handleMemberChange(e, index)}
-//                 />
-//               </Form.Group>
-//             </Col>
-//           </Row>
-
-//           <Row className="mb-2">
-//             <Col md={3}>
-//               <Form.Group controlId={`dobActual-${index}`}>
-//                 <Form.Label>DOB (Actual)</Form.Label>
-//                 <Form.Control
-//                   type="date"
-//                   name="dobActual"
-//                   value={member.dobActual}
-//                   onChange={(e) => handleMemberChange(e, index)}
-//                 />
-//               </Form.Group>
-//             </Col>
-//             <Col md={3}>
-//               <Form.Group controlId={`dobRecord-${index}`}>
-//                 <Form.Label>DOB (Record)</Form.Label>
-//                 <Form.Control
-//                   type="date"
-//                   name="dobRecord"
-//                   value={member.dobRecord}
-//                   onChange={(e) => handleMemberChange(e, index)}
-//                 />
-//               </Form.Group>
-//             </Col>
-//             <Col md={3}>
-//               <Form.Group controlId={`marriageDate-${index}`}>
-//                 <Form.Label>Marriage Date</Form.Label>
-//                 <Form.Control
-//                   type="date"
-//                   name="marriageDate"
-//                   value={member.marriageDate}
-//                   onChange={(e) => handleMemberChange(e, index)}
-//                 />
-//               </Form.Group>
-//             </Col>
-//             <Col md={3}>
-//               <Form.Group controlId={`occupation-${index}`}>
-//                 <Form.Label>Occupation</Form.Label>
-//                 <Form.Control
-//                   name="occupation"
-//                   value={member.occupation}
-//                   onChange={(e) => handleMemberChange(e, index)}
-//                 />
-//               </Form.Group>
-//             </Col>
-//              <Col md={3}>
-//               <Form.Group controlId={`occupation-${index}`}>
-//                 <Form.Label>Contact</Form.Label>
-//                 <Form.Control
-//                   name="contact"
-//                   value={member.contact}
-//                   onChange={(e) => handleMemberChange(e, index)}
-//                 />
-//               </Form.Group>
-//             </Col>
-//           </Row>
-
-//           <Row className="mb-2">
-//             <Col md={2}>
-//               <Form.Group controlId={`includeHealth-${index}`}>
-//                 <Form.Check
-//                   type="checkbox"
-//                   label="Include Health History"
-//                   name="includeHealth"
-//                   checked={member.includeHealth}
-//                   onChange={(e) => handleMemberChange(e, index)}
-//                 />
-//               </Form.Group>
-//             </Col>
-//             {member.includeHealth && (
-//               <Col md={10}>
-//                 <Row>
-//                   <Col md={2}>
-//                     <Form.Group controlId={`healthHistory.submissionDate-${index}`}>
-//                       <Form.Label>Submission Date</Form.Label>
-//                       <Form.Control
-//                         type="date"
-//                         name="healthHistory.submissionDate"
-//                         value={member.healthHistory.submissionDate}
-//                         onChange={(e) => handleMemberChange(e, index)}
-//                       />
-//                     </Form.Group>
-//                   </Col>
-//                   <Col md={2}>
-//                     <Form.Group controlId={`healthHistory.diseaseName-${index}`}>
-//                       <Form.Label>Disease Name</Form.Label>
-//                       <Form.Control
-//                         name="healthHistory.diseaseName"
-//                         value={member.healthHistory.diseaseName}
-//                         onChange={(e) => handleMemberChange(e, index)}
-//                       />
-//                     </Form.Group>
-//                   </Col>
-//                   <Col md={2}>
-//                     <Form.Group controlId={`healthHistory.since-${index}`}>
-//                       <Form.Label>Since</Form.Label>
-//                       <Form.Control
-//                         type="date"
-//                         name="healthHistory.since"
-//                         value={member.healthHistory.since ?? ''}
-//                         onChange={(e) => handleMemberChange(e, index)}
-//                       />
-//                     </Form.Group>
-//                   </Col>
-//                   <Col md={2}>
-//                     <Form.Group controlId={`healthHistory.height-${index}`}>
-//                       <Form.Label>Height</Form.Label>
-//                       <Form.Control
-//                         name="healthHistory.height"
-//                         value={member.healthHistory.height}
-//                         onChange={(e) => handleMemberChange(e, index)}
-//                       />
-//                     </Form.Group>
-//                   </Col>
-//                   <Col md={2}>
-//                     <Form.Group controlId={`healthHistory.weight-${index}`}>
-//                       <Form.Label>Weight</Form.Label>
-//                       <Form.Control
-//                         name="healthHistory.weight"
-//                         value={member.healthHistory.weight}
-//                         onChange={(e) => handleMemberChange(e, index)}
-//                       />
-//                     </Form.Group>
-//                   </Col>
-//                   <Col md={2}>
-//                     <Form.Group controlId={`healthHistory.remark-${index}`}>
-//                       <Form.Label>Remark</Form.Label>
-//                       <Form.Control
-//                         name="healthHistory.remark"
-//                         value={member.healthHistory.remark}
-//                         onChange={(e) => handleMemberChange(e, index)}
-//                       />
-//                     </Form.Group>
-//                   </Col>
-//                 </Row>
-//               </Col>
-//             )}
-//           </Row>
-
-//           <Button
-//             variant="danger"
-//             className="mt-2"
-//             onClick={() => handleRemoveMember(index)}
-//           >
-//             Remove Member
-//           </Button>
-//         </div>
-//       ))}
-//       <Button variant="success" onClick={handleAddMember} type="button" className="me-2">
-//         Add Member
-//       </Button>
-//       <Button type="submit" className="btn btn-primary">
-//         Submit
-//       </Button>
-//     </Form>
-//   );
-// };
-
-// export default FamilyMembersForm;
-// import React, { useState, useEffect } from "react";
-// import { useDispatch } from "react-redux";
-// import { Form, Row, Col, Button } from "react-bootstrap";
-// import { addFamilyMember } from "../../../redux/feature/ClientRedux/ClientThunx";
-// import { toast } from "react-toastify";
-
-// const FamilyMembersForm = ({ clientId, clientData, onClientCreated }) => {
-//   const dispatch = useDispatch();
-//   const [familyMembers, setFamilyMembers] = useState([]);
-
-//   useEffect(() => {
-//     // If editing, load existing members from clientData (clone to avoid mutation issues)
-//     if (clientData && clientData.familyMembers) {
-//       setFamilyMembers(clientData.familyMembers.map((m) => ({ ...m })));
-//     }
-//     // Optionally: if clientId exists but no clientData, fetch members from API
-//     else if (clientId) {
-//       // dispatch(fetchFamilyMembers(clientId));
-//     }
-//   }, [clientData, clientId]);
-
-//   const handleAddMember = () => {
-//     setFamilyMembers((prev) => [
-//       ...prev,
-//       {
-//         title: "",
-//         name: "",
-//         relation: "",
-//         dobActual: "",
-//         dobRecord: "",
-//         marriageDate: "",
-//         occupation: "",
-//         annualIncome: "",
-//         contact: "",
-//         includeHealth: false,
-//         healthHistory: {
-//           submissionDate: "",
-//           diseaseName: "",
-//           since: "",
-//           height: "",
-//           weight: "",
-//           remark: "",
-//         },
-//       },
-//     ]);
-//   };
-
-//   const handleRemoveMember = (index) => {
-//     setFamilyMembers((prev) => prev.filter((_, i) => i !== index));
-//   };
-
-//   const handleMemberChange = (e, index) => {
-//     const { name, value, type, checked } = e.target;
-//     const keys = name.split(".");
-
-//     setFamilyMembers((prev) =>
-//       prev.map((member, i) => {
-//         if (i !== index) return member;
-
-//         if (keys.length === 1) {
-//           return {
-//             ...member,
-//             [keys[0]]: type === "checkbox" ? checked : value,
-//           };
-//         } else if (keys.length === 2) {
-//           return {
-//             ...member,
-//             [keys[0]]: {
-//               ...member[keys[0]],
-//               [keys[1]]: value,
-//             },
-//           };
-//         }
-
-//         return member;
-//       })
-//     );
-//   };
-
-//   const handleSubmit = async (e) => {
-//     e.preventDefault();
-//     console.log(familyMembers);
-
-//     // Choose ID: either from clientData (edit) or clientId (new)
-//     const idToUse = clientData?._id || clientId;
-//     if (!idToUse) {
-//       toast.error("No client ID found!");
-//       return;
-//     }
-
-//     const result = await dispatch(
-//       addFamilyMember({ clientId: idToUse, membersArray: familyMembers })
-//     );
-//     if (result) {
-//       setFamilyMembers([]);
-//       toast.info("Family Members Added Successfully...");
-//       const returnedId = result?.payload;
-//       console.log("Client ID in family details:", returnedId);
-//       if (onClientCreated && returnedId) onClientCreated(returnedId);
-//     }
-//   };
-
-//   return (
-//     <Form onSubmit={handleSubmit}>
-//       {familyMembers.map((member, index) => (
-//         <div key={index} className="border rounded p-3 mb-3">
-//           <Row className="mb-2">
-//             <Col md={2}>
-//               <Form.Group controlId={`title-${index}`}>
-//                 <Form.Label>Mr/Mrs</Form.Label>
-//                 <Form.Select
-//                   name="title"
-//                   value={member.title}
-//                   onChange={(e) => handleMemberChange(e, index)}
-//                 >
-//                   <option value="">Select</option>
-//                   <option>Mr.</option>
-//                   <option>Mrs.</option>
-//                 </Form.Select>
-//               </Form.Group>
-//             </Col>
-//             <Col md={4}>
-//               <Form.Group controlId={`name-${index}`}>
-//                 <Form.Label>Name</Form.Label>
-//                 <Form.Control
-//                   name="name"
-//                   value={member.name}
-//                   onChange={(e) => handleMemberChange(e, index)}
-//                 />
-//               </Form.Group>
-//             </Col>
-//             <Col md={3}>
-//               <Form.Group controlId={`relation-${index}`}>
-//                 <Form.Label>Relation</Form.Label>
-//                 <Form.Select
-//                   name="relation"
-//                   value={member.relation}
-//                   onChange={(e) => handleMemberChange(e, index)}
-//                 >
-//                   <option value="">Select Relation</option>
-//                   <option>self</option>
-//                   <option>Wife</option>
-//                   <option>Husband</option>
-//                   <option>Son</option>
-//                   <option>Daughter</option>
-//                   <option>Mother</option>
-//                   <option>Father</option>
-//                   <option>Brother</option>
-//                   <option>Sister</option>
-//                   <option>Brother-in-law</option>
-//                   <option>Sister-in-law</option>
-//                   <option>Other</option>
-//                 </Form.Select>
-//               </Form.Group>
-//             </Col>
-//             <Col md={3}>
-//               <Form.Group controlId={`annualIncome-${index}`}>
-//                 <Form.Label>Annual Income</Form.Label>
-//                 <Form.Control
-//                   name="annualIncome"
-//                   value={member.annualIncome}
-//                   onChange={(e) => handleMemberChange(e, index)}
-//                 />
-//               </Form.Group>
-//             </Col>
-//           </Row>
-
-//           <Row className="mb-2">
-//             <Col md={3}>
-//               <Form.Group controlId={`dobActual-${index}`}>
-//                 <Form.Label>DOB (Actual)</Form.Label>
-//                 <Form.Control
-//                   type="date"
-//                   name="dobActual"
-//                   value={member.dobActual}
-//                   onChange={(e) => handleMemberChange(e, index)}
-//                 />
-//               </Form.Group>
-//             </Col>
-//             <Col md={3}>
-//               <Form.Group controlId={`dobRecord-${index}`}>
-//                 <Form.Label>DOB (Record)</Form.Label>
-//                 <Form.Control
-//                   type="date"
-//                   name="dobRecord"
-//                   value={member.dobRecord}
-//                   onChange={(e) => handleMemberChange(e, index)}
-//                 />
-//               </Form.Group>
-//             </Col>
-//             <Col md={3}>
-//               <Form.Group controlId={`marriageDate-${index}`}>
-//                 <Form.Label>Marriage Date</Form.Label>
-//                 <Form.Control
-//                   type="date"
-//                   name="marriageDate"
-//                   value={member.marriageDate}
-//                   onChange={(e) => handleMemberChange(e, index)}
-//                 />
-//               </Form.Group>
-//             </Col>
-//             <Col md={3}>
-//               <Form.Group controlId={`occupation-${index}`}>
-//                 <Form.Label>Occupation</Form.Label>
-//                 <Form.Control
-//                   name="occupation"
-//                   value={member.occupation}
-//                   onChange={(e) => handleMemberChange(e, index)}
-//                 />
-//               </Form.Group>
-//             </Col>
-//             <Col md={3}>
-//               <Form.Group controlId={`contact-${index}`}>
-//                 <Form.Label>Contact</Form.Label>
-//                 <Form.Control
-//                   name="contact"
-//                   value={member.contact}
-//                   onChange={(e) => handleMemberChange(e, index)}
-//                 />
-//               </Form.Group>
-//             </Col>
-//           </Row>
-
-//           <Row className="mb-2">
-//             <Col md={2}>
-//               <Form.Group controlId={`includeHealth-${index}`}>
-//                 <Form.Check
-//                   type="checkbox"
-//                   label="Include Health History"
-//                   name="includeHealth"
-//                   checked={member.includeHealth}
-//                   onChange={(e) => handleMemberChange(e, index)}
-//                 />
-//               </Form.Group>
-//             </Col>
-//             {member.includeHealth && (
-//               <Col md={10}>
-//                 <Row>
-//                   <Col md={2}>
-//                     <Form.Group controlId={`healthHistory.submissionDate-${index}`}>
-//                       <Form.Label>Submission Date</Form.Label>
-//                       <Form.Control
-//                         type="date"
-//                         name="healthHistory.submissionDate"
-//                         value={member.healthHistory.submissionDate}
-//                         onChange={(e) => handleMemberChange(e, index)}
-//                       />
-//                     </Form.Group>
-//                   </Col>
-//                   <Col md={2}>
-//                     <Form.Group controlId={`healthHistory.diseaseName-${index}`}>
-//                       <Form.Label>Disease Name</Form.Label>
-//                       <Form.Control
-//                         name="healthHistory.diseaseName"
-//                         value={member.healthHistory.diseaseName}
-//                         onChange={(e) => handleMemberChange(e, index)}
-//                       />
-//                     </Form.Group>
-//                   </Col>
-//                   <Col md={2}>
-//                     <Form.Group controlId={`healthHistory.since-${index}`}>
-//                       <Form.Label>Since</Form.Label>
-//                       <Form.Control
-//                         type="date"
-//                         name="healthHistory.since"
-//                         value={member.healthHistory.since ?? ""}
-//                         onChange={(e) => handleMemberChange(e, index)}
-//                       />
-//                     </Form.Group>
-//                   </Col>
-//                   <Col md={2}>
-//                     <Form.Group controlId={`healthHistory.height-${index}`}>
-//                       <Form.Label>Height</Form.Label>
-//                       <Form.Control
-//                         name="healthHistory.height"
-//                         value={member.healthHistory.height}
-//                         onChange={(e) => handleMemberChange(e, index)}
-//                       />
-//                     </Form.Group>
-//                   </Col>
-//                   <Col md={2}>
-//                     <Form.Group controlId={`healthHistory.weight-${index}`}>
-//                       <Form.Label>Weight</Form.Label>
-//                       <Form.Control
-//                         name="healthHistory.weight"
-//                         value={member.healthHistory.weight}
-//                         onChange={(e) => handleMemberChange(e, index)}
-//                       />
-//                     </Form.Group>
-//                   </Col>
-//                   <Col md={2}>
-//                     <Form.Group controlId={`healthHistory.remark-${index}`}>
-//                       <Form.Label>Remark</Form.Label>
-//                       <Form.Control
-//                         name="healthHistory.remark"
-//                         value={member.healthHistory.remark}
-//                         onChange={(e) => handleMemberChange(e, index)}
-//                       />
-//                     </Form.Group>
-//                   </Col>
-//                 </Row>
-//               </Col>
-//             )}
-//           </Row>
-
-//           <Button
-//             variant="danger"
-//             className="mt-2"
-//             onClick={() => handleRemoveMember(index)}
-//           >
-//             Remove Member
-//           </Button>
-//         </div>
-//       ))}
-//       <Button variant="success" onClick={handleAddMember} type="button" className="me-2">
-//         Add Member
-//       </Button>
-//       <Button type="submit" className="btn btn-primary">
-//         Submit
-//       </Button>
-//     </Form>
-//   );
-// };
-
-// export default FamilyMembersForm;
 import React, { useState, useEffect } from "react";
 import { useDispatch } from "react-redux";
 import { Form, Row, Col, Button } from "react-bootstrap";
-import { addFamilyMember } from "../../../redux/feature/ClientRedux/ClientThunx";
+import { addFamilyMember, updateFamilyMember } from "../../../redux/feature/ClientRedux/ClientThunx";
 import { toast } from "react-toastify";
+import { useParams } from "react-router-dom";
 
 const FamilyMembersForm = ({ clientId, clientData, onClientCreated }) => {
   const dispatch = useDispatch();
   const [familyMembers, setFamilyMembers] = useState([]);
+  const { id } = useParams();
+  const isEdit = !!id || !!clientData?._id;
 
   useEffect(() => {
-    // If editing, load existing members (deep clone to avoid mutation)
-    if (clientData && clientData.familyMembers) {
-      setFamilyMembers(clientData.familyMembers.map((m) => ({
-        ...m,
-        healthHistory: { ...m.healthHistory } // clone nested object
-      })));
+    // Load existing family members when editing
+    if (clientData && clientData.familyMembers && clientData.familyMembers.length > 0) {
+      setFamilyMembers(
+        clientData.familyMembers.map((m) => ({
+          _id: m._id,
+          title: m.title || "",
+          name: m.name || "",
+          relation: m.relation || "",
+          dobActual: m.dobActual || "",
+          dobRecord: m.dobRecord || "",
+          marriageDate: m.marriageDate || "",
+          occupation: m.occupation || "",
+          annualIncome: m.annualIncome || "",
+          contact: m.contact || "",
+          includeHealth: m.includeHealth || false,
+          healthHistory: {
+            submissionDate: m.healthHistory?.submissionDate || "",
+            diseaseName: m.healthHistory?.diseaseName || "",
+            since: m.healthHistory?.since || "",
+            height: m.healthHistory?.height || "",
+            weight: m.healthHistory?.weight || "",
+            remark: m.healthHistory?.remark || "",
+          },
+        }))
+      );
+    } else if (clientData && clientData.name) {
+      // If no family members, initialize with client's personal details
+      setFamilyMembers([
+        {
+          title: "",
+          name: clientData.name || "",
+          relation: "Self",
+          dobActual: "",
+          dobRecord: "",
+          marriageDate: "",
+          occupation: "",
+          annualIncome: "",
+          contact: clientData.contact || "",
+          includeHealth: false,
+          healthHistory: {
+            submissionDate: "",
+            diseaseName: "",
+            since: "",
+            height: "",
+            weight: "",
+            remark: "",
+          },
+        },
+      ]);
+    } else {
+      // Fallback: Initialize with an empty member
+      setFamilyMembers([
+        {
+          title: "",
+          name: "",
+          relation: "",
+          dobActual: "",
+          dobRecord: "",
+          marriageDate: "",
+          occupation: "",
+          annualIncome: "",
+          contact: "",
+          includeHealth: false,
+          healthHistory: {
+            submissionDate: "",
+            diseaseName: "",
+            since: "",
+            height: "",
+            weight: "",
+            remark: "",
+          },
+        },
+      ]);
     }
   }, [clientData]);
 
@@ -683,6 +115,10 @@ const FamilyMembersForm = ({ clientId, clientData, onClientCreated }) => {
   };
 
   const handleRemoveMember = (index) => {
+    // if (familyMembers.length === 1) {
+    //   toast.warning("At least one family member is required!");
+    //   return;
+    // }
     setFamilyMembers((prev) => prev.filter((_, i) => i !== index));
   };
 
@@ -715,33 +151,130 @@ const FamilyMembersForm = ({ clientId, clientData, onClientCreated }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("Final Members:", familyMembers);
 
-    // ID for edit/new
-    const idToUse = clientData?._id || clientId;
+    // Validate required fields
+    const isValid = familyMembers.every(
+      (member) =>
+        member.name &&
+        member.relation &&
+        member.dobActual &&
+        (!member.includeHealth ||
+          (member.healthHistory.diseaseName &&
+            member.healthHistory.submissionDate))
+    );
+
+    if (!isValid) {
+      toast.error("Please fill all required fields for each member!");
+      return;
+    }
+
+    const idToUse = clientData?._id || clientId || id;
     if (!idToUse) {
       toast.error("No client ID found!");
       return;
     }
 
-    const result = await dispatch(
-      addFamilyMember({ clientId: idToUse, membersArray: familyMembers })
-    );
+    // Prepare payload with _id for existing members
+    const membersPayload = familyMembers.map((member) => ({
+      _id: member._id, // Include _id if it exists, undefined for new members
+      title: member.title,
+      name: member.name,
+      relation: member.relation,
+      dobActual: member.dobActual,
+      dobRecord: member.dobRecord,
+      marriageDate: member.marriageDate,
+      occupation: member.occupation,
+      annualIncome: member.annualIncome,
+      contact: member.contact,
+      includeHealth: member.includeHealth,
+      healthHistory: member.includeHealth ? member.healthHistory : undefined,
+    }));
 
-    if (result) {
-      toast.success("Family Members Saved Successfully ✅");
-      const returnedId = result?.payload;
-      if (onClientCreated && returnedId) onClientCreated(returnedId);
+    try {
+      let result;
+      if (isEdit) {
+        result = await dispatch(
+          updateFamilyMember({ clientId: idToUse, membersArray: membersPayload })
+        );
+        if (updateFamilyMember.fulfilled.match(result)) {
+          // Update familyMembers state with backend response
+          const updatedMembers = result.payload.familyMembers.map((m) => ({
+            _id: m._id,
+            title: m.title || "",
+            name: m.name || "",
+            relation: m.relation || "",
+            dobActual: m.dobActual || "",
+            dobRecord: m.dobRecord || "",
+            marriageDate: m.marriageDate || "",
+            occupation: m.occupation || "",
+            annualIncome: m.annualIncome || "",
+            contact: m.contact || "",
+            includeHealth: m.includeHealth || false,
+            healthHistory: {
+              submissionDate: m.healthHistory?.submissionDate || "",
+              diseaseName: m.healthHistory?.diseaseName || "",
+              since: m.healthHistory?.since || "",
+              height: m.healthHistory?.height || "",
+              weight: m.healthHistory?.weight || "",
+              remark: m.healthHistory?.remark || "",
+            },
+          }));
+          setFamilyMembers(updatedMembers);
+          toast.success("Family Members Updated Successfully ✅");
+        } else {
+          toast.error(result.payload || "Failed to update family members!");
+        }
+      } else {
+        result = await dispatch(
+          addFamilyMember({ clientId: idToUse, membersArray: membersPayload })
+        );
+      
+
+        if (addFamilyMember.fulfilled.match(result)) {
+          // Update familyMembers state with backend response
+          const updatedMembers = result.payload.familyMembers.map((m) => ({
+            _id: m._id,
+            title: m.title || "",
+            name: m.name || "",
+            relation: m.relation || "",
+            dobActual: m.dobActual || "",
+            dobRecord: m.dobRecord || "",
+            marriageDate: m.marriageDate || "",
+            occupation: m.occupation || "",
+            annualIncome: m.annualIncome || "",
+            contact: m.contact || "",
+            includeHealth: m.includeHealth || false,
+            healthHistory: {
+              submissionDate: m.healthHistory?.submissionDate || "",
+              diseaseName: m.healthHistory?.diseaseName || "",
+              since: m.healthHistory?.since || "",
+              height: m.healthHistory?.height || "",
+              weight: m.healthHistory?.weight || "",
+              remark: m.healthHistory?.remark || "",
+            },
+          }));
+          setFamilyMembers(updatedMembers);
+          toast.success("Family Members Saved Successfully ✅");
+          if (onClientCreated && result.payload.clientId) {
+            onClientCreated(result.payload.clientId);
+          }
+        } else {
+          toast.error(result.payload || "Failed to save family members!");
+        }
+      }
+    } catch (error) {
+      toast.error("An error occurred while saving family members!");
+      console.error(error);
     }
   };
 
   return (
     <Form onSubmit={handleSubmit}>
       {familyMembers.map((member, index) => (
-        <div key={index} className="border rounded p-3 mb-3">
+        <div key={member._id || index} className="border rounded p-3 mb-3">
           <Row className="mb-2">
             <Col md={2}>
-              <Form.Group controlId={`title-${index}`}>
+              <Form.Group controlId={`title-${member._id || index}`}>
                 <Form.Label>Mr/Mrs</Form.Label>
                 <Form.Select
                   name="title"
@@ -755,22 +288,24 @@ const FamilyMembersForm = ({ clientId, clientData, onClientCreated }) => {
               </Form.Group>
             </Col>
             <Col md={4}>
-              <Form.Group controlId={`name-${index}`}>
-                <Form.Label>Name</Form.Label>
+              <Form.Group controlId={`name-${member._id || index}`}>
+                <Form.Label>Name <span className="text-danger">*</span></Form.Label>
                 <Form.Control
                   name="name"
                   value={member.name}
                   onChange={(e) => handleMemberChange(e, index)}
+                  required
                 />
               </Form.Group>
             </Col>
             <Col md={3}>
-              <Form.Group controlId={`relation-${index}`}>
-                <Form.Label>Relation</Form.Label>
+              <Form.Group controlId={`relation-${member._id || index}`}>
+                <Form.Label>Relation <span className="text-danger">*</span></Form.Label>
                 <Form.Select
                   name="relation"
                   value={member.relation}
                   onChange={(e) => handleMemberChange(e, index)}
+                  required
                 >
                   <option value="">Select Relation</option>
                   <option>Self</option>
@@ -789,7 +324,7 @@ const FamilyMembersForm = ({ clientId, clientData, onClientCreated }) => {
               </Form.Group>
             </Col>
             <Col md={3}>
-              <Form.Group controlId={`annualIncome-${index}`}>
+              <Form.Group controlId={`annualIncome-${member._id || index}`}>
                 <Form.Label>Annual Income</Form.Label>
                 <Form.Control
                   name="annualIncome"
@@ -802,40 +337,41 @@ const FamilyMembersForm = ({ clientId, clientData, onClientCreated }) => {
 
           <Row className="mb-2">
             <Col md={3}>
-              <Form.Group controlId={`dobActual-${index}`}>
-                <Form.Label>DOB (Actual)</Form.Label>
+              <Form.Group controlId={`dobActual-${member._id || index}`}>
+                <Form.Label>DOB (Actual) <span className="text-danger">*</span></Form.Label>
                 <Form.Control
                   type="date"
                   name="dobActual"
-                  value={member.dobActual || ""}
+                  value={member.dobActual ? member.dobActual.split("T")[0] : ""}
                   onChange={(e) => handleMemberChange(e, index)}
+                  required
                 />
               </Form.Group>
             </Col>
             <Col md={3}>
-              <Form.Group controlId={`dobRecord-${index}`}>
+              <Form.Group controlId={`dobRecord-${member._id || index}`}>
                 <Form.Label>DOB (Record)</Form.Label>
                 <Form.Control
                   type="date"
                   name="dobRecord"
-                  value={member.dobRecord || ""}
+                  value={member.dobRecord ? member.dobRecord.split("T")[0] : ""}
                   onChange={(e) => handleMemberChange(e, index)}
                 />
               </Form.Group>
             </Col>
             <Col md={3}>
-              <Form.Group controlId={`marriageDate-${index}`}>
+              <Form.Group controlId={`marriageDate-${member._id || index}`}>
                 <Form.Label>Marriage Date</Form.Label>
                 <Form.Control
                   type="date"
                   name="marriageDate"
-                  value={member.marriageDate || ""}
+                  value={member.marriageDate ? member.marriageDate.split("T")[0] : ""}
                   onChange={(e) => handleMemberChange(e, index)}
                 />
               </Form.Group>
             </Col>
             <Col md={3}>
-              <Form.Group controlId={`occupation-${index}`}>
+              <Form.Group controlId={`occupation-${member._id || index}`}>
                 <Form.Label>Occupation</Form.Label>
                 <Form.Control
                   name="occupation"
@@ -844,8 +380,11 @@ const FamilyMembersForm = ({ clientId, clientData, onClientCreated }) => {
                 />
               </Form.Group>
             </Col>
+          </Row>
+
+          <Row className="mb-2">
             <Col md={3}>
-              <Form.Group controlId={`contact-${index}`}>
+              <Form.Group controlId={`contact-${member._id || index}`}>
                 <Form.Label>Contact</Form.Label>
                 <Form.Control
                   name="contact"
@@ -854,11 +393,8 @@ const FamilyMembersForm = ({ clientId, clientData, onClientCreated }) => {
                 />
               </Form.Group>
             </Col>
-          </Row>
-
-          <Row className="mb-2">
             <Col md={2}>
-              <Form.Group controlId={`includeHealth-${index}`}>
+              <Form.Group controlId={`includeHealth-${member._id || index}`}>
                 <Form.Check
                   type="checkbox"
                   label="Include Health History"
@@ -869,31 +405,33 @@ const FamilyMembersForm = ({ clientId, clientData, onClientCreated }) => {
               </Form.Group>
             </Col>
             {member.includeHealth && (
-              <Col md={10}>
+              <Col md={7}>
                 <Row>
-                  <Col md={2}>
-                    <Form.Group controlId={`healthHistory.submissionDate-${index}`}>
-                      <Form.Label>Submission Date</Form.Label>
+                  <Col md={4}>
+                    <Form.Group controlId={`healthHistory.submissionDate-${member._id || index}`}>
+                      <Form.Label>Submission Date <span className="text-danger">*</span></Form.Label>
                       <Form.Control
                         type="date"
                         name="healthHistory.submissionDate"
                         value={member.healthHistory.submissionDate || ""}
                         onChange={(e) => handleMemberChange(e, index)}
+                        required
                       />
                     </Form.Group>
                   </Col>
-                  <Col md={2}>
-                    <Form.Group controlId={`healthHistory.diseaseName-${index}`}>
-                      <Form.Label>Disease Name</Form.Label>
+                  <Col md={4}>
+                    <Form.Group controlId={`healthHistory.diseaseName-${member._id || index}`}>
+                      <Form.Label>Disease Name <span className="text-danger">*</span></Form.Label>
                       <Form.Control
                         name="healthHistory.diseaseName"
                         value={member.healthHistory.diseaseName || ""}
                         onChange={(e) => handleMemberChange(e, index)}
+                        required
                       />
                     </Form.Group>
                   </Col>
-                  <Col md={2}>
-                    <Form.Group controlId={`healthHistory.since-${index}`}>
+                  <Col md={4}>
+                    <Form.Group controlId={`healthHistory.since-${member._id || index}`}>
                       <Form.Label>Since</Form.Label>
                       <Form.Control
                         type="date"
@@ -903,8 +441,8 @@ const FamilyMembersForm = ({ clientId, clientData, onClientCreated }) => {
                       />
                     </Form.Group>
                   </Col>
-                  <Col md={2}>
-                    <Form.Group controlId={`healthHistory.height-${index}`}>
+                  <Col md={4}>
+                    <Form.Group controlId={`healthHistory.height-${member._id || index}`}>
                       <Form.Label>Height</Form.Label>
                       <Form.Control
                         name="healthHistory.height"
@@ -913,8 +451,8 @@ const FamilyMembersForm = ({ clientId, clientData, onClientCreated }) => {
                       />
                     </Form.Group>
                   </Col>
-                  <Col md={2}>
-                    <Form.Group controlId={`healthHistory.weight-${index}`}>
+                  <Col md={4}>
+                    <Form.Group controlId={`healthHistory.weight-${member._id || index}`}>
                       <Form.Label>Weight</Form.Label>
                       <Form.Control
                         name="healthHistory.weight"
@@ -923,8 +461,8 @@ const FamilyMembersForm = ({ clientId, clientData, onClientCreated }) => {
                       />
                     </Form.Group>
                   </Col>
-                  <Col md={2}>
-                    <Form.Group controlId={`healthHistory.remark-${index}`}>
+                  <Col md={4}>
+                    <Form.Group controlId={`healthHistory.remark-${member._id || index}`}>
                       <Form.Label>Remark</Form.Label>
                       <Form.Control
                         name="healthHistory.remark"
@@ -947,15 +485,21 @@ const FamilyMembersForm = ({ clientId, clientData, onClientCreated }) => {
           </Button>
         </div>
       ))}
-      <Button variant="success" onClick={handleAddMember} type="button" className="me-2">
-        Add Member
+      <Button
+        variant="success"
+        onClick={handleAddMember}
+        type="button"
+        className="me-2"
+      >
+        Add New Member
       </Button>
       <Button type="submit" className="btn btn-primary">
-        Save Members
+        {isEdit && clientData?._id ? "Update Members" : "Save Members"}
       </Button>
     </Form>
   );
 };
 
 export default FamilyMembersForm;
+   
 

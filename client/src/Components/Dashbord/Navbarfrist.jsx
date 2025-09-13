@@ -219,7 +219,7 @@ const Navbarfristn = () => {
                     </div>
 
                     <div className="col-md-4">
-                      <h6 className="text-danger">Customer</h6>
+                      <h6 className="text-danger">Client</h6>
                       
 <Dropdown.Item as={Link} to="/client/add" state={{ tab: "add" }}>
   Add Client
